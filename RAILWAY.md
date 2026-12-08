@@ -143,9 +143,21 @@
 - Non vérifié : une veille réelle sur les portails depuis Railway (blocages anti-robot possibles ;
   des proxys résidentiels `CRAWL_PROXIES` améliorent nettement le taux de réussite).
 
+## Passage 7 (2026-12-08) — veille sans Decodo (mode prudent)
+
+- L'utilisateur ne veut pas (pour l'instant) de proxies résidentiels et n'a qu'un téléphone : pas de worker local.
+  La veille sort par l'adresse du serveur Railway, jamais par celle des utilisateurs du CRM.
+- `crawler/prudent.py` : actif tant que `CRAWL_PROXIES` est vide (coupable : `CRAWL_PRUDENT_MODE=false`).
+  Portails ouverts d'abord ; portails protégés (LBC, PAP, SeLoger…) en dernier, une tentative par fenêtre de
+  6 h, doublée après chaque passage sans résultat (max 48 h), remise à 6 h dès qu'ils répondent. Table
+  `crawl_cooldowns`. Branché dans `crawler/engine.py::_job_scan_all` (veille uniquement, pas les crawls manuels).
+- Cadence par défaut de la veille : 30 min sans proxies résidentiels (5 min avec). `CRAWL_BACKGROUND_INTERVAL_SEC` prime.
+- `/api/health` → `background_crawl.prudent_mode`. Tests : `tests/test_prudent_mode.py`.
+- Prix au m² ajouté sur les cartes mobiles de la liste Prospects.
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 82 tests ; test_portal_inquiry demande pytest
+python -m unittest discover -s tests      # 88 tests ; test_portal_inquiry demande pytest
 ```

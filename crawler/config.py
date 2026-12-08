@@ -397,9 +397,12 @@ def _env_bool(name: str, default: str) -> bool:
 CRAWL_AUTO_START = _env_bool("CRAWL_AUTO_START", "true")
 
 # Intervalle entre deux passages « tous portails » (secondes). Défaut 300 = 5 min.
+# Sans proxies résidentiels, toutes les requêtes sortent par l'adresse du serveur :
+# cadence espacée par défaut (30 min) pour ne pas la faire bannir.
+_DEFAULT_BG_INTERVAL = "300" if CRAWL_PROXIES else "1800"
 CRAWL_BACKGROUND_INTERVAL_SEC = max(
     60,
-    int(os.getenv("CRAWL_BACKGROUND_INTERVAL_SEC", "300") or "300"),
+    int(os.getenv("CRAWL_BACKGROUND_INTERVAL_SEC", _DEFAULT_BG_INTERVAL) or _DEFAULT_BG_INTERVAL),
 )
 
 # Inclure les portails personnalisés (URL ajoutée) dans la veille auto all_sources
@@ -524,6 +527,7 @@ def background_crawl_config() -> dict:
     """Exposé API / health pour le CRM."""
     return {
         "auto_start": CRAWL_AUTO_START,
+        "prudent_mode": __import__("crawler.prudent", fromlist=["prudent_mode"]).prudent_mode(),
         "interval_sec": CRAWL_BACKGROUND_INTERVAL_SEC,
         "include_custom_portals": CRAWL_INCLUDE_CUSTOM_IN_AUTO,
         "include_catalog_sites": CRAWL_INCLUDE_CATALOG_IN_AUTO,

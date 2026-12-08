@@ -445,6 +445,19 @@ class CrawlerEngine:
                         + antibot_setup_hint("ces portails"),
                         job_id,
                     )
+        if veille_mode and sources:
+            from crawler.prudent import plan_sources
+
+            sources, deferred = plan_sources(sources, self._agency_id)
+            if deferred:
+                add_crawl_log(
+                    None,
+                    "",
+                    "skip_source",
+                    "Mode prudent (sans proxy résidentiel) — portails protégés reportés pour ne pas "
+                    f"faire bannir le serveur : {', '.join(deferred)}",
+                    job_id,
+                )
         if not sources:
             update_crawl_job(
                 job_id,
@@ -561,6 +574,10 @@ class CrawlerEngine:
                     self._veille_recrawl_urls = set()
             if self._crawl_stopped(job_id):
                 return
+            if veille_mode:
+                from crawler.prudent import record_result
+
+                record_result(src, self._agency_id, r.leads_found + r.leads_saved + r.leads_updated)
             total.leads_found += r.leads_found
             total.leads_saved += r.leads_saved
             total.leads_updated += r.leads_updated
