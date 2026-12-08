@@ -138,6 +138,7 @@
   direct. La liste Prospects est triée dessus (`kfCompareRelevance`).
 - **Affichage** : `crm/assets/js/key-facts.js` (chargé avant `app.js`) — bloc « Données clés » dans la
   fiche, téléphone / e-mail cliquables et prix au m² dans la liste. Styles `.kf-*` dans `app-2026.css`.
+- Railway : variable `CRAWL_AUTO_START` passée à `true` sur le service `web` (2026-12-08) ; `/api/health` renvoie `auto_start: true`.
 - Tests : `tests/test_key_facts.py`. L'extraction elle-même (`crawler/extractors.py`) n'a pas été modifiée.
 - Non vérifié : une veille réelle sur les portails depuis Railway (blocages anti-robot possibles ;
   des proxys résidentiels `CRAWL_PROXIES` améliorent nettement le taux de réussite).
