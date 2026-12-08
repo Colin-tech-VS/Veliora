@@ -483,3 +483,29 @@ h1, h2, .header-title, .modal h2, .drawer h2 { letter-spacing: -0.015em; }
 
 /* Un seul guide de démarrage : le bandeau « Premiers pas ». Les rappels d'étape par écran sont retirés. */
 .onboarding-spot { display: none !important; }
+
+/* ─── Données clés d'un prospect ─── */
+.kf-block { background: var(--brand-surface); border: 1px solid var(--v-border); border-radius: 18px; padding: 1rem; }
+.kf-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+.kf-head .drawer-section-title { margin: 0; }
+.kf-quality { flex: none; padding: 0.3rem 0.7rem; border-radius: 99px; background: var(--v-sand); font-size: 0.78rem; font-weight: 700; color: var(--brand-text-soft); }
+.kf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.kf-tile { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.7rem 0.8rem; border-radius: 14px; background: var(--v-sand); min-width: 0; }
+.kf-wide { grid-column: 1 / -1; }
+.kf-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand-muted); }
+.kf-value { font-size: 1.08rem; font-weight: 700; color: var(--brand-text); overflow-wrap: anywhere; line-height: 1.25; }
+.kf-hint { font-size: 0.78rem; color: var(--brand-muted); line-height: 1.35; }
+.kf-tile.kf-warn { background: #f7e9e4; }
+.kf-tile.kf-warn .kf-value { color: #a3392d; }
+.kf-tile.kf-good { background: #e9f2ec; }
+.kf-tile.kf-good .kf-value { color: #2f5f49; }
+.kf-precision { align-self: flex-start; margin-top: 0.2rem; padding: 0.15rem 0.55rem; border-radius: 99px; background: #fff; font-weight: 650; }
+.kf-precision-exacte { color: #2f5f49; }
+.kf-precision-commune, .kf-precision-inconnue { color: #a3392d; }
+.kf-missing { margin: 0.7rem 0 0; font-size: 0.82rem; color: var(--brand-muted); }
+.kf-missing-ok { color: #2f5f49; }
+.kf-link { color: inherit; text-decoration: underline; text-decoration-color: rgba(22, 35, 46, 0.25); text-underline-offset: 3px; }
+.kf-link:hover { text-decoration-color: currentColor; }
+.kf-link-mail { font-size: 0.8rem; overflow-wrap: anywhere; }
+.kf-muted { color: var(--brand-muted); font-style: italic; }
+.kf-m2 { margin-top: 0.15rem; font-size: 0.8rem; font-weight: 600; color: var(--brand-text-soft); white-space: nowrap; }

@@ -5321,7 +5321,7 @@ function getFilteredLeads() {
     leads = leads.filter((l) => leadMatchesSearchQuery(l, state.searchQuery));
   }
 
-  return leads.sort((a, b) => (b.mandate_score || 0) - (a.mandate_score || 0));
+  return leads.sort(kfCompareRelevance);
 }
 
 const LEAD_STREET_IN_CITY_RE =
@@ -6503,7 +6503,7 @@ function renderLeadRow(lead) {
           <div class="lead-avatar" style="background:${getAvatarColor(lead.id)}">${getInitials(lead.owner)}</div>
           <div class="lead-info">
             <div class="name">${lead.owner}</div>
-            <div class="phone">${lead.phone}</div>
+            ${leadContactLinesHtml(lead)}
           </div>
         </div>
       </td>
@@ -6520,6 +6520,7 @@ function renderLeadRow(lead) {
       <td>
         <div class="lead-price-cell">
           <span class="price-tag">${formatPrice(lead)}</span> ${getTransactionBadge(lead)}
+          ${leadPriceM2Html(lead)}
           <div class="lead-price-market">${renderDvfBadge(lead) || ""}</div>
         </div>
       </td>
@@ -6600,7 +6601,7 @@ function renderLeads() {
             }
             <div class="lead-info">
               <div class="name">${lead.owner}</div>
-              <div class="phone">${lead.phone}</div>
+              ${leadContactLinesHtml(lead)}
             </div>
           </div>
           <div class="lead-card-header-actions">
@@ -8158,6 +8159,7 @@ function buildDrawerBodyHtml(lead) {
       </div>
       <div class="drawer-mandate-demand" id="drawer-mandate-demand" hidden></div>
     </div>
+    ${buildDrawerKeyFactsHtml(lead)}
     <div class="drawer-section drawer-matches drawer-matches--featured" id="drawer-matches" data-lead-id="${lead.id}">
       <div class="drawer-section-title">Rapprochement — acquéreurs &amp; locataires compatibles</div>
       <p class="drawer-matches-loading">Recherche de correspondances…</p>

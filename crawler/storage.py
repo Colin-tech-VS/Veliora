@@ -3070,9 +3070,11 @@ def _row_to_lead(row: sqlite3.Row, *, enrich_scores: bool = True) -> dict:
         base["signature_band"] = sig["band"]
         base["signature_tone"] = sig["tone"]
         base["signature_label"] = sig["label"]
+    from crm.leads.key_facts import attach_key_facts
+
     if enrich_scores:
-        return enrich_lead_row(base)
-    return base
+        return attach_key_facts(enrich_lead_row(base))
+    return attach_key_facts(base)
 
 
 def _extract_city(address: str | None) -> str:

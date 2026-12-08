@@ -123,9 +123,28 @@
 - **Méga menu du site public** : bouton « Produit » dans la navigation des 5 pages (`.hx-mega*` dans
   `veliora-2026.css`, logique dans `vitrine/assets/js/vitrine.js`) ; accordéon sur mobile.
 
+## Passage 6 (2026-12-08) — veille automatique et données clés
+
+- **Veille automatique** : `CRAWL_AUTO_START` vaut désormais `true` par défaut (`crawler/config.py`) — la
+  boucle de fond lance une veille par agence sans clic. Une première veille part aussi dès l'inscription
+  (`_start_first_crawl` dans `app.py`, coupable avec `CRAWL_ON_SIGNUP=false`). Pour couper sur une instance
+  (deux serveurs sur la même base) : `CRAWL_AUTO_START=false`.
+- **Données clés** (`crm/leads/key_facts.py`, branché dans `crawler/storage.py::_row_to_lead`) : chaque
+  prospect porte `key_facts` (surface, prix, prix au m², valeur de marché = médiane DVF × surface avec
+  fourchette ± 8 %, écart en € et %, marge de négociation, téléphone normalisé mobile / fixe, e-mail validé,
+  précision d'adresse exacte / rue / approximative / commune, qualité des données /100, champs manquants)
+  ainsi que `price_m2`, `data_quality`, `relevance`. Aucune valeur inventée : donnée absente = `None`.
+- **Pertinence** : `relevance` = 75 % Score Mandat + 25 % qualité des données, plafonné à 60 sans contact
+  direct. La liste Prospects est triée dessus (`kfCompareRelevance`).
+- **Affichage** : `crm/assets/js/key-facts.js` (chargé avant `app.js`) — bloc « Données clés » dans la
+  fiche, téléphone / e-mail cliquables et prix au m² dans la liste. Styles `.kf-*` dans `app-2026.css`.
+- Tests : `tests/test_key_facts.py`. L'extraction elle-même (`crawler/extractors.py`) n'a pas été modifiée.
+- Non vérifié : une veille réelle sur les portails depuis Railway (blocages anti-robot possibles ;
+  des proxys résidentiels `CRAWL_PROXIES` améliorent nettement le taux de réussite).
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 72 tests ; test_portal_inquiry demande pytest
+python -m unittest discover -s tests      # 82 tests ; test_portal_inquiry demande pytest
 ```

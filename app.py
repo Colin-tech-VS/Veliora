@@ -2993,6 +2993,22 @@ def api_reset_password():
         return jsonify({"error": str(exc)}), 400
 
 
+def _start_first_crawl(agency_id: str | None, city: str | None) -> None:
+    """Première veille lancée dès l'inscription : l'agence n'a rien à déclencher."""
+    import os
+
+    if not agency_id or os.getenv("CRAWL_ON_SIGNUP", "true").strip().lower() not in ("1", "true", "yes"):
+        return
+    try:
+        from crawler.storage import get_pending_or_running_crawl_job
+
+        if get_pending_or_running_crawl_job(agency_id, lane="portal"):
+            return
+        engine.enqueue_job("veille_auto", city=(city or "").strip() or None, agency_id=agency_id, lane="portal")
+    except Exception:  # noqa: BLE001 — l'inscription ne doit jamais échouer pour ça
+        logging.exception("Première veille — échec de mise en file")
+
+
 @app.route("/api/auth/register-agency", methods=["POST"])
 def api_register_agency():
     from crm.auth.service import register_agency
@@ -3007,6 +3023,7 @@ def api_register_agency():
             admin_last_name=data.get("last_name", ""),
             city=data.get("city") or data.get("ville", ""),
         )
+        _start_first_crawl(result.get("agency_id"), data.get("city") or data.get("ville", ""))
         return jsonify({"ok": True, **result}), 201
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
