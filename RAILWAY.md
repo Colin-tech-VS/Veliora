@@ -12,7 +12,7 @@
 | URL publique | https://web-production-75f8d134.up.railway.app |
 | Volume | `web-volume` monté sur `/data` (SQLite + sauvegardes) |
 | Dépôt source | `Colin-tech-VS/Veliora` |
-| Branche auto-déployée | `ccr-936e0c6f-la4rek` (provisoire — à basculer sur `main` après fusion) |
+| Branche auto-déployée | `main` |
 | Région | `sfo` (défaut Railway ; envisager `europe-west4` avant d'y mettre des données) |
 | Port | `PORT=8080` (domaine Railway ciblé sur 8080) |
 
@@ -51,10 +51,11 @@
   `/api/health`, `/`, `/crm`, `/crm/auth`, `/offre`, `/estimation` → 200 ; `has_browser: true`.
 - Auto-déploiement confirmé : un push sur la branche connectée relance build + déploiement.
 
+- Note : un push sur `main` déclenche aussi le workflow `Deploy OVH` (sauf changements `.md` / `docs/` seuls).
+
 ## Reste à faire
 
-- [ ] Fusionner `Dockerfile` / `railway.json` / `.dockerignore` dans `main`, puis
-      basculer le déclencheur Railway sur `main`.
+- [x] Fichiers de déploiement fusionnés dans `main`, déclencheur Railway basculé sur `main` (2026-12-08).
 - [ ] Ajouter les secrets ci-dessus dans Railway (au minimum `DATABASE_URL` pour retrouver les données de prod).
 - [ ] Si Railway remplace Scalingo/OVH : domaine `veliora.fr` (Railway → Networking → Custom domain),
       mettre à jour `APP_PUBLIC_URL` / `SITE_URL`, et le webhook Stripe.
