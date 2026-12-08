@@ -152,6 +152,7 @@
   6 h, doublée après chaque passage sans résultat (max 48 h), remise à 6 h dès qu'ils répondent. Table
   `crawl_cooldowns`. Branché dans `crawler/engine.py::_job_scan_all` (veille uniquement, pas les crawls manuels).
 - Cadence par défaut de la veille : 30 min sans proxies résidentiels (5 min avec). `CRAWL_BACKGROUND_INTERVAL_SEC` prime.
+- Railway : `CRAWL_BACKGROUND_INTERVAL_SEC` passée de 300 à 1800 sur le service `web`.
 - `/api/health` → `background_crawl.prudent_mode`. Tests : `tests/test_prudent_mode.py`.
 - Prix au m² ajouté sur les cartes mobiles de la liste Prospects.
 
