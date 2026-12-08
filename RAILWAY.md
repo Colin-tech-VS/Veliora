@@ -12,7 +12,8 @@
 | URL publique | https://web-production-75f8d134.up.railway.app |
 | Volume | `web-volume` monté sur `/data` (SQLite + sauvegardes) |
 | Dépôt source | `Colin-tech-VS/Veliora` |
-| Branche auto-déployée | voir « Reste à faire » |
+| Branche auto-déployée | `ccr-936e0c6f-la4rek` (provisoire — à basculer sur `main` après fusion) |
+| Région | `sfo` (défaut Railway ; envisager `europe-west4` avant d'y mettre des données) |
 | Port | `PORT=8080` (domaine Railway ciblé sur 8080) |
 
 ## Comment ça marche
@@ -45,6 +46,10 @@
 - Build Docker local OK (image ≈ 2,1 Go), conteneur lancé avec volume `/data` :
   `/api/health`, `/`, `/crm`, `/offre`, `/estimation` → 200 ; base SQLite créée dans
   le volume ; Chromium Playwright se lance.
+
+- 2026-12-08 : premier déploiement Railway `SUCCESS` (build ≈ 100 s) ; en ligne,
+  `/api/health`, `/`, `/crm`, `/crm/auth`, `/offre`, `/estimation` → 200 ; `has_browser: true`.
+- Auto-déploiement confirmé : un push sur la branche connectée relance build + déploiement.
 
 ## Reste à faire
 
