@@ -73,7 +73,7 @@
   sur les 5 pages) — polices Fraunces + Manrope, navigation flottante, boutons, pied de page ;
   `vitrine/index.html` réécrit (classes `.hx-*`) + `vitrine/assets/js/home.js` (calculateur de
   rentabilité, FAQ). Les identifiants lus par `vitrine.js` (prix, support, démo) sont conservés.
-  Le CRM (`/crm`, `/crm/auth`) n'a pas été restylé.
+  Le CRM a été refait au passage 4.
 - **Stripe réparé** (`crm/billing/stripe_service.py`) : avec stripe-python 17, `StripeObject` n'est plus
   un dict → le webhook et le retour Checkout plantaient. Conversion en dict (`_plain`), fin de période
   lue sur les items, abonnement d'une facture lu dans `parent`, `customer_update` pour un client existant,
@@ -82,9 +82,34 @@
   bloquait tout le script de la page `/estimation`.
 - **PostgreSQL standard validé** en local (Docker) : création du schéma (26 tables), inscription, connexion.
 
+## Passage 4 (2026-12-08) — CRM, inscription, notifications, webapp
+
+- **Page connexion / inscription** (`crm/auth.html`) : mise en page en deux colonnes (panneau de marque
+  animé + carte), couche `crm/assets/css/auth-2026.css` (classes `.ax-*`) et `crm/assets/js/auth-ux.js`
+  (afficher le mot de passe, jauge de solidité, titre par onglet). La logique d'inscription est inchangée.
+- **CRM** (`crm/index.html`) : couche `crm/assets/css/app-2026.css` (`.nx-*`, chargée après `mobile.css`)
+  + `crm/assets/js/shell-2026.js`. Sur ordinateur la barre latérale devient une barre flottante en pilule
+  avec menus déroulants ; sur mobile, en-tête clair + barre d'onglets flottante. Les vues internes gardent
+  leur structure (seules couleurs / polices / cartes changent via les variables CSS).
+- **Notifications** : cloche dans l'en-tête → panneau (push sur cet appareil, briefing e-mail, alertes,
+  score minimum, envois de test). Push réel via Web Push : `crm/notifications/push.py`, routes
+  `/api/push/config|subscribe|unsubscribe|test`, tables `push_subscriptions` et `app_kv`.
+  Clés VAPID générées et stockées en base automatiquement (optionnel : `VAPID_PUBLIC_KEY` /
+  `VAPID_PRIVATE_KEY` dans Railway). Envoi en fin de veille (`crawler/engine.py`) et pour les alertes
+  d'opportunités (`crm/notifications/service.py`). Dépendance `pywebpush`. Tests : `tests/test_push_notifications.py`.
+  Les e-mails (briefing, alertes) attendent toujours les variables SMTP.
+- **Webapp installable** : `crm/manifest.webmanifest` (portée `/crm`, raccourcis, icônes PNG),
+  `crm/sw.js` (cache `veliora-crm-v11`, réception des push, clic → ouvre la bonne vue), bandeau
+  d'installation et indicateur hors ligne. `vitrine/assets/js/home.js` ne désinscrit plus le service worker du CRM.
+  iPhone : les push n'arrivent qu'après « Ajouter à l'écran d'accueil ».
+- **Bug corrigé** : `/api/bootstrap` renvoyait 500 (`row_scalar` recevait un curseur) — `velora_db/connection.py`
+  et `crawler/storage.py`.
+- Non vérifié : réception réelle d'un push sur un téléphone (impossible en navigateur de test sans service
+  push) ; le chiffrement et l'appel au service sont couverts par les tests.
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 64 tests ; test_portal_inquiry demande pytest
+python -m unittest discover -s tests      # 72 tests ; test_portal_inquiry demande pytest
 ```

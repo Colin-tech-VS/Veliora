@@ -1,23 +1,23 @@
 {
-  "name": "Veliora — Score Mandat™",
+  "name": "Veliora — CRM mandats",
   "short_name": "Veliora",
-  "description": "CRM mandats — crawl en arrière-plan et notifications.",
-  "start_url": "/crm",
-  "scope": "/",
+  "description": "Pige immobilière, Score Mandat™ et suivi des mandats pour votre agence.",
+  "start_url": "/crm?source=pwa",
+  "scope": "/crm",
   "display": "standalone",
-  "background_color": "#f8f6f2",
-  "theme_color": "#1e3340",
+  "background_color": "#f6f2ea",
+  "theme_color": "#f6f2ea",
   "orientation": "any",
   "icons": [
     {
-      "src": "/vitrine/favicon.svg?v=2",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/vitrine/assets/img/veliora-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/vitrine/assets/img/veliora-icon-180.png",
-      "sizes": "180x180",
+      "src": "/vitrine/assets/img/veliora-icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
@@ -32,6 +32,51 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "id": "/crm",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "Briefing du matin",
+      "short_name": "Briefing",
+      "url": "/crm?view=dashboard",
+      "icons": [
+        {
+          "src": "/vitrine/assets/img/veliora-icon-180.png",
+          "sizes": "180x180"
+        }
+      ]
+    },
+    {
+      "name": "Prospects",
+      "url": "/crm?view=leads",
+      "icons": [
+        {
+          "src": "/vitrine/assets/img/veliora-icon-180.png",
+          "sizes": "180x180"
+        }
+      ]
+    },
+    {
+      "name": "Portails et veille",
+      "short_name": "Veille",
+      "url": "/crm?view=crawler",
+      "icons": [
+        {
+          "src": "/vitrine/assets/img/veliora-icon-180.png",
+          "sizes": "180x180"
+        }
+      ]
     }
   ]
 }

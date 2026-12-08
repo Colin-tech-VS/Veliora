@@ -3679,7 +3679,7 @@ def prepare_agency_bootstrap(agency_id: str) -> None:
             conn.execute(
                 "SELECT COUNT(*) AS c FROM sources WHERE agency_id = ?",
                 (agency_id,),
-            )
+            ).fetchone()
         )
     if n == 0:
         sync_default_sources_for_agency(agency_id)

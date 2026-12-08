@@ -1,8 +1,13 @@
 /* Accueil Veliora — calculateur de rentabilité, synchro des prix, FAQ. */
 
 (function () {
+  // Retire seulement d'anciens service workers qui couvraient tout le site ;
+  // celui de l'application (/crm) est conservé pour le mode webapp et les notifications.
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => regs.forEach((r) => { if (!/\/crm\/?$/.test(new URL(r.scope).pathname)) r.unregister(); }))
+      .catch(() => {});
   }
 
   const fmt = (n) => new Intl.NumberFormat("fr-FR").format(Math.round(n)) + " €";

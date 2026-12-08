@@ -1847,6 +1847,74 @@ def api_notification_test():
     return jsonify({"ok": sent, "sent": "briefing"})
 
 
+@app.route("/api/push/config", methods=["GET"])
+def api_push_config():
+    """État des notifications push pour l'agence + clé publique VAPID."""
+    from crm.email.service import email_enabled
+    from crm.notifications.push import count_subscriptions, push_available, vapid_keys
+
+    agency_id = _aid()
+    available = push_available()
+    return jsonify({
+        "ok": True,
+        "available": available,
+        "public_key": vapid_keys()[0] if available else "",
+        "devices": count_subscriptions(agency_id) if available else 0,
+        "email_enabled": email_enabled(),
+    })
+
+
+@app.route("/api/push/subscribe", methods=["POST"])
+def api_push_subscribe():
+    from crm.notifications.push import count_subscriptions, save_subscription
+
+    agency_id = _aid()
+    user = get_current_user() or {}
+    data = request.get_json(silent=True) or {}
+    try:
+        save_subscription(
+            agency_id,
+            user.get("id"),
+            data.get("subscription") or data,
+            request.headers.get("User-Agent", ""),
+        )
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    return jsonify({"ok": True, "devices": count_subscriptions(agency_id)})
+
+
+@app.route("/api/push/unsubscribe", methods=["POST"])
+def api_push_unsubscribe():
+    from crm.notifications.push import count_subscriptions, delete_subscription
+
+    agency_id = _aid()
+    endpoint = ((request.get_json(silent=True) or {}).get("endpoint") or "").strip()
+    delete_subscription(endpoint, agency_id)
+    return jsonify({"ok": True, "devices": count_subscriptions(agency_id)})
+
+
+@app.route("/api/push/test", methods=["POST"])
+def api_push_test():
+    from crm.notifications.push import push_available, send_push
+
+    agency_id = _aid()
+    if not push_available():
+        return jsonify({"error": "Notifications push indisponibles sur ce serveur."}), 503
+    sent = send_push(
+        agency_id,
+        "Veliora — notification de test",
+        "Tout fonctionne : vous serez prévenu des veilles terminées et des opportunités.",
+        url="/crm",
+        tag="veliora-test",
+    )
+    if not sent:
+        return jsonify({
+            "ok": False,
+            "error": "Aucun appareil joignable — réactivez les notifications sur cet appareil.",
+        }), 400
+    return jsonify({"ok": True, "devices": sent})
+
+
 @app.route("/api/sources", methods=["GET", "POST"])
 def api_sources():
     if request.method == "POST":

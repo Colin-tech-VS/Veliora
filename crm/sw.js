@@ -1,5 +1,5 @@
 /* Veliora CRM — PWA shell + données hors connexion + surveillance crawl */
-const CACHE = "veliora-crm-v10";
+const CACHE = "veliora-crm-v11";
 const API_CACHE = "veliora-crm-api-v3";
 const KEEP_CACHES = [CACHE, API_CACHE];
 const SHELL = [
@@ -171,6 +171,30 @@ self.addEventListener("message", (e) => {
   }
 });
 
+/* Notification push envoyée par le serveur (veille terminée, opportunités…).
+   Affichée même si l'application est fermée. */
+self.addEventListener("push", (e) => {
+  let data = {};
+  try {
+    data = e.data ? e.data.json() : {};
+  } catch {
+    data = { body: e.data ? e.data.text() : "" };
+  }
+  const title = data.title || "Veliora";
+  e.waitUntil(
+    self.registration
+      .showNotification(title, {
+        body: data.body || "",
+        icon: "/vitrine/assets/img/veliora-icon-180.png",
+        badge: "/vitrine/assets/img/veliora-icon-180.png",
+        tag: data.tag || "veliora",
+        renotify: true,
+        data: { url: data.url || "/crm" },
+      })
+      .then(() => notifyAllClients({ type: "PUSH_RECEIVED", title, body: data.body || "" })),
+  );
+});
+
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const target = e.notification.data?.url || "/crm";
@@ -178,6 +202,7 @@ self.addEventListener("notificationclick", (e) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {
         if (client.url.includes("/crm") && "focus" in client) {
+          if ("navigate" in client && !client.url.endsWith(target)) client.navigate(target).catch(() => {});
           return client.focus();
         }
       }

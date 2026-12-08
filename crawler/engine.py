@@ -407,6 +407,12 @@ class CrawlerEngine:
             msg,
             job_id,
         )
+        try:
+            from crm.notifications.push import notify_crawl_done
+
+            notify_crawl_done(job_id, status, msg)
+        except Exception:  # noqa: BLE001
+            logger.exception("Notification push fin de veille")
 
     def _source_timed_out(self) -> bool:
         d = self._source_deadline

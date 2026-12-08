@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#152a36">
+  <meta name="theme-color" content="#0e1820">
+  <link rel="manifest" href="/crm/manifest.webmanifest">
   <title>Veliora — Connexion agence immobilière</title>
   <link rel="icon" href="/vitrine/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/vitrine/assets/img/veliora-icon-180.png">
@@ -13,7 +14,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="/crm/assets/css/veliora-brand.css?v=3">
   <link rel="stylesheet" href="/crm/assets/css/styles.css?v=67">
   <link rel="stylesheet" href="/crm/assets/css/mobile.css?v=41">
@@ -60,8 +61,35 @@
       margin-top: 0.5rem;
     }
   </style>
+  <link rel="stylesheet" href="/crm/assets/css/auth-2026.css?v=1">
 </head>
 <body class="auth-page">
+  <div class="ax-shell">
+    <aside class="ax-side" aria-label="Présentation de Veliora">
+      <a class="ax-brand" href="/" aria-label="Veliora — retour au site">
+        <span><img src="/crm/assets/img/veliora-logo.svg?v=1" alt="" width="26" height="26" decoding="async"></span>
+        Veliora
+      </a>
+      <h2>Chaque matin, sachez <em>qui appeler en premier.</em></h2>
+      <p class="ax-side-lead">Veille de vos portails, Score Mandat™ expliqué et suivi jusqu’au mandat signé — dans un seul espace pour toute l’agence.</p>
+      <div class="ax-demo" aria-hidden="true">
+        <div class="ax-chip ax-chip--a"><small>Nouveau signal</small>Prix baissé de 9 %</div>
+        <div class="ax-demo-card">
+          <div class="ax-demo-head">Briefing du matin <small>Veille à jour</small></div>
+          <div class="ax-demo-row"><div class="ax-ring" style="--p:87"><i>87</i></div><div><b>Maison 5 pièces · 118 m²</b><span>Particulier · 53 jours en ligne</span></div></div>
+          <div class="ax-demo-row"><div class="ax-ring ax-ring--mid" style="--p:74"><i>74</i></div><div><b>Appartement T3 · 67 m²</b><span>Particulier · 31 jours en ligne</span></div></div>
+          <div class="ax-demo-row"><div class="ax-ring ax-ring--low" style="--p:61"><i>61</i></div><div><b>Studio · 24 m²</b><span>Particulier · 12 jours en ligne</span></div></div>
+        </div>
+        <div class="ax-chip ax-chip--b"><small>Pipeline</small>RDV estimation → mandat</div>
+      </div>
+      <ul class="ax-points">
+        <li>Collaborateurs illimités</li>
+        <li>Données isolées par agence</li>
+        <li>Installable sur mobile</li>
+      </ul>
+      <p class="ax-note">Aperçu illustratif — vos annonces réelles apparaissent après la première veille.</p>
+    </aside>
+    <main class="ax-main">
   <div class="auth-card" id="auth-card">
     <div class="auth-brand-logo">
       <img src="/crm/assets/img/veliora-logo.svg?v=1" alt="Veliora" width="64" height="64" decoding="async">
@@ -120,7 +148,10 @@
     <div id="auth-toast" class="auth-toast" hidden></div>
     <p class="auth-back-link"><a href="/">← Retour au site</a></p>
   </div>
+    </main>
+  </div>
   <script src="/crm/assets/js/city-autocomplete.js?v=2"></script>
+  <script src="/crm/assets/js/auth-ux.js?v=1" defer></script>
   <script>
     const API = "/api";
     const AUTH_TOKEN_KEY = "veliora_token";
@@ -349,15 +380,16 @@
     const authCard = document.getElementById("auth-card");
     const authTagline = document.getElementById("auth-tagline");
     const taglines = {
-      login: "Connexion espace agence",
-      register: "Créer votre espace agence",
+      login: "Connectez-vous à votre espace agence",
+      register: "Quelques informations et votre CRM est prêt",
       forgot: "Réinitialisation du mot de passe",
       reset: "Nouveau mot de passe",
     };
 
     function showPanel(name) {
-      tabs.forEach((x) => x.classList.remove("active"));
+      tabs.forEach((x) => x.classList.toggle("active", x.dataset.tab === name));
       Object.values(panels).forEach((p) => p?.classList.remove("active"));
+      document.dispatchEvent(new CustomEvent("veliora:auth-panel", { detail: name }));
       if (panels[name]) panels[name].classList.add("active");
       authCard?.classList.toggle("auth-card--register", name === "register");
       if (authTagline) authTagline.textContent = taglines[name] || taglines.login;

@@ -665,6 +665,11 @@ def row_scalar(row) -> int:
     """Première colonne d'un fetchone() — SQLite (index 0) ou PostgreSQL (dict)."""
     if row is None:
         return 0
+    # Tolère un curseur passé par erreur (oubli de .fetchone()).
+    if not isinstance(row, dict) and callable(getattr(row, "fetchone", None)):
+        row = row.fetchone()
+        if row is None:
+            return 0
     if isinstance(row, dict):
         if not row:
             return 0

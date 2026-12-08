@@ -307,10 +307,22 @@ def send_alert_digest(agency_id: str, *, force: bool = False) -> int:
             _mark_alert_sent(agency_id, now)
         return 0
 
+    fresh.sort(key=lambda x: int(x.get("mandate_score") or 0), reverse=True)
+    from crm.notifications.push import send_push
+
+    top = fresh[0]
+    pushed = send_push(
+        agency_id,
+        f"Veliora — {len(fresh)} opportunité(s) à fort potentiel",
+        f"Score {int(top.get('mandate_score') or 0)} · {(top.get('title') or top.get('city') or 'Nouvelle annonce')[:90]}",
+        url="/crm",
+        tag="veliora-alerts",
+    )
     recipients = agency_recipients(agency_id)
     if not recipients:
-        return 0
-    fresh.sort(key=lambda x: int(x.get("mandate_score") or 0), reverse=True)
+        if pushed:
+            _mark_alert_sent(agency_id, now)
+        return len(fresh) if pushed else 0
     name = get_agency_name(agency_id) or "votre agence"
     app_url = _app_url()
     import html as _html
@@ -328,9 +340,9 @@ def send_alert_digest(agency_id: str, *, force: bool = False) -> int:
     for to in recipients:
         if send_email(to, subject, body, from_name="Veliora"):
             sent_any = True
-    if sent_any:
+    if sent_any or pushed:
         _mark_alert_sent(agency_id, now)
-    return len(fresh) if sent_any else 0
+    return len(fresh) if (sent_any or pushed) else 0
 
 
 def run_alert_pass() -> int:
