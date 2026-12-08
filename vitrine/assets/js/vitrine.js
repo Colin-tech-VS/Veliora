@@ -22,6 +22,41 @@
     });
   }
 
+  /* Méga menu « Produit » : survol + clic sur ordinateur, accordéon sur mobile */
+  const mega = document.getElementById("hx-mega");
+  const megaBtn = document.getElementById("hx-mega-btn");
+  if (mega && megaBtn) {
+    const wide = () => window.matchMedia("(min-width: 769px)").matches;
+    let closeTimer = null;
+    const setMega = (open) => {
+      clearTimeout(closeTimer);
+      mega.classList.toggle("is-open", open);
+      megaBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    let hoverOpenedAt = 0;
+    megaBtn.addEventListener("click", () => {
+      // Le survol vient d'ouvrir le panneau : le clic qui suit ne doit pas le refermer.
+      if (wide() && Date.now() - hoverOpenedAt < 600) return;
+      setMega(!mega.classList.contains("is-open"));
+    });
+    mega.addEventListener("mouseenter", () => {
+      if (!wide()) return;
+      if (!mega.classList.contains("is-open")) hoverOpenedAt = Date.now();
+      setMega(true);
+    });
+    mega.addEventListener("mouseleave", () => { if (wide()) closeTimer = setTimeout(() => setMega(false), 160); });
+    document.addEventListener("click", (e) => { if (!mega.contains(e.target)) setMega(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setMega(false); } });
+    mega.querySelectorAll("a").forEach((a) =>
+      a.addEventListener("click", () => {
+        setMega(false);
+        links?.classList.remove("open");
+        toggle?.setAttribute("aria-expanded", "false");
+        document.body.classList.remove("v-nav-open");
+      }),
+    );
+  }
+
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", (e) => {
       const id = anchor.getAttribute("href");

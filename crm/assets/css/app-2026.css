@@ -95,7 +95,7 @@ h1, h2, .header-title, .modal h2, .drawer h2 { letter-spacing: -0.015em; }
 }
 
 .app .header-icon-btn:hover { background: #fff; color: var(--brand-text); transform: translateY(-1px); }
-.app .header .avatar { background: var(--brand-primary); border-color: var(--brand-accent-light); }
+.app .header .avatar, .app .sidebar .avatar { background: var(--brand-primary); border-color: transparent; }
 .app .header .btn-secondary.btn-compact { border-radius: 12px; min-height: 40px; }
 
 .nx-bell-dot {
@@ -258,7 +258,7 @@ h1, h2, .header-title, .modal h2, .drawer h2 { letter-spacing: -0.015em; }
   .sidebar .nav-group.has-active > .nav-group-toggle { background: var(--brand-primary); color: #fff; }
 
   .sidebar .nav-item.active::before { display: none; }
-  .sidebar .sidebar-nav > .nav-item svg, .sidebar .nav-group-toggle .nav-group-icon { width: 17px; height: 17px; }
+  .sidebar .sidebar-nav > .nav-item > svg, .sidebar .nav-group-toggle .nav-group-icon { display: none; }
   .sidebar .sidebar-nav > .nav-item.active svg, .sidebar .nav-group.has-active > .nav-group-toggle .nav-group-icon { color: var(--brand-accent-light); opacity: 1; }
   .sidebar .nav-group-toggle .nav-group-chevron { margin-left: 0.1rem; transform: rotate(90deg); width: 12px; height: 12px; }
   .sidebar .nav-group.nx-open > .nav-group-toggle .nav-group-chevron { transform: rotate(-90deg); }
@@ -304,7 +304,7 @@ h1, h2, .header-title, .modal h2, .drawer h2 { letter-spacing: -0.015em; }
   .sidebar .nav-group-items .nav-item.active { background: var(--nx-tint); color: var(--brand-text); }
   .sidebar .nav-group-items .nav-item.active svg { color: var(--brand-accent); }
 
-  .sidebar .sidebar-footer { flex: none; padding: 0; border: 0; margin: 0; }
+  .sidebar .sidebar-footer { display: none; }
   .sidebar .crawler-status-mini { background: var(--v-sand); border: 0; border-radius: 999px; padding: 0.45rem 0.85rem; margin: 0; }
   .sidebar .crawler-status-mini p { color: var(--brand-text-soft); font-size: 0.8rem; font-weight: 600; white-space: nowrap; margin: 0; }
   .sidebar .crawler-status-mini > p { display: none; }
@@ -378,3 +378,108 @@ h1, h2, .header-title, .modal h2, .drawer h2 { letter-spacing: -0.015em; }
   .view.active { animation: none; }
   .btn, .nx-panel, .nx-install, .nx-offline { transition: none; }
 }
+
+/* ═════════ Passage 5 : interface simplifiée ═════════ */
+
+/* Plus de filet doré : les blocs actifs sont marqués par un fond et un contour sobres */
+.product-mode.active { border-color: var(--brand-primary); background: var(--brand-surface); box-shadow: none; }
+.stat-card::after { display: none; }
+.app .card, .app .panel, .app .stat-card, .app .product-modes { border-top-width: 1px; }
+
+/* Tableau de bord : on retire le rappel de parcours, redondant avec « Premiers pas » */
+#ux-workflow { display: none !important; }
+
+/* En-tête : titre · recherche · cloche · compte. Le reste vit dans le menu du compte. */
+.app .header-end > .header-agency-pill,
+.app .header-end > #btn-account-menu,
+.app .header-end > #btn-invite-collab,
+.app .header-end > #header-crawl-btn,
+.app .header-end #btn-logout { display: none !important; }
+
+.app .header-end { gap: 0.5rem; }
+.app .header-user { padding: 0; margin: 0; border: 0; background: none; gap: 0; }
+.app .header-icon-btn { border-radius: 50%; width: 42px; height: 42px; }
+.app .header-end .avatar { width: 42px; height: 42px; cursor: pointer; font-weight: 700; transition: transform 0.2s var(--nx-ease), box-shadow 0.2s; }
+.app .header-end .avatar:hover, .app .header-end .avatar[aria-expanded="true"] { transform: translateY(-1px); box-shadow: 0 0 0 4px rgba(22, 35, 46, 0.12); }
+#nx-search-btn { display: none; }
+
+/* Menu du compte */
+.nx-menu {
+  position: fixed;
+  z-index: 245;
+  width: min(290px, calc(100vw - 24px));
+  padding: 6px;
+  background: var(--brand-surface);
+  border: 1px solid var(--v-border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.2s var(--nx-ease), transform 0.2s var(--nx-ease), visibility 0.2s;
+}
+
+.nx-menu.is-open { opacity: 1; visibility: visible; transform: none; }
+.nx-menu-head { padding: 0.7rem 0.8rem 0.75rem; border-bottom: 1px solid var(--border-light); margin-bottom: 4px; }
+.nx-menu-head b { display: block; font-size: 0.98rem; color: var(--brand-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-menu-head span { display: block; font-size: 0.8rem; color: var(--brand-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.nx-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.93rem;
+  font-weight: 550;
+  color: var(--brand-text-soft);
+  text-align: left;
+  cursor: pointer;
+}
+
+.nx-menu button:hover { background: var(--v-sand); color: var(--brand-text); }
+.nx-menu button svg { flex: none; width: 18px; height: 18px; }
+.nx-menu button.nx-danger { color: #a3392d; }
+.nx-menu hr { border: 0; border-top: 1px solid var(--border-light); margin: 4px 0; }
+
+@media (min-width: 901px) {
+  /* Une seule barre : la cloche et le compte montent dans la barre de navigation */
+  .sidebar .nx-slot { flex: none; display: flex; align-items: center; margin-left: auto; padding-left: 0.5rem; }
+  .sidebar .nx-slot .header-end { gap: 0.4rem; }
+  .sidebar .nx-slot .header-icon-btn { width: 38px; height: 38px; background: transparent; border-color: transparent; color: var(--brand-text-soft); }
+  .sidebar .nx-slot .header-icon-btn:hover { background: var(--v-sand); }
+  .sidebar .nx-slot .avatar { width: 38px; height: 38px; font-size: 0.8rem; display: grid; place-items: center; border-radius: 50%; color: #fff; }
+  .app > .sidebar { padding: 0.4rem 0.5rem 0.4rem 0.9rem; }
+  .app .header-bar { justify-content: space-between; gap: 1.5rem; padding-top: 1.4rem; }
+  .app .header-center { flex: 0 1 380px; justify-content: flex-end; }
+}
+
+@media (max-width: 900px) {
+  /* Une ligne : titre · recherche · cloche · compte. Le menu complet est dans l'onglet « Plus ». */
+  .app .mobile-nav-toggle { display: none !important; }
+  .app .header-bar { display: flex !important; flex-flow: row wrap !important; align-items: center !important; gap: 0.5rem !important; padding: 0.7rem 1rem 0.6rem !important; min-height: 0 !important; }
+  .app .header-start { flex: 1 1 0 !important; min-width: 0; order: 1; width: auto !important; }
+  .app .header-end { flex: none !important; order: 2; width: auto !important; margin: 0 !important; justify-content: flex-end; flex-wrap: nowrap !important; }
+  .app .header-center { order: 3; flex: 1 1 100% !important; width: 100% !important; display: none !important; }
+  .app .header.nx-search-open .header-center { display: flex !important; animation: nx-view 0.25s var(--nx-ease) both; }
+  .app .header-center .search-box { max-width: none; width: 100%; }
+  .app .header .header-title { font-size: 1.45rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app .header .header-subtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #nx-search-btn { display: inline-grid; }
+  .app .header.nx-search-open #nx-search-btn { background: var(--brand-primary); color: #fff; border-color: var(--brand-primary); }
+  .mobile-bottom-nav button.active svg { color: #fff; }
+  .nx-menu { transform-origin: top right; }
+}
+
+/* Menu latéral mobile : rubrique active marquée par le fond seul */
+.sidebar .nav-item.active::before, .sidebar .nav-item::before { display: none !important; }
+.sidebar .nav-item.active { border-left-color: transparent !important; box-shadow: none !important; }
+.sidebar .nav-item.active svg, .sidebar .nav-group.has-active > .nav-group-toggle .nav-group-icon { color: inherit; }
+
+/* Un seul guide de démarrage : le bandeau « Premiers pas ». Les rappels d'étape par écran sont retirés. */
+.onboarding-spot { display: none !important; }

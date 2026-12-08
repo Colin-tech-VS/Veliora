@@ -1461,7 +1461,6 @@
   max-width: min(420px, 100%);
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-top: 3px solid var(--v-brass-light, #c4a574);
   border-radius: var(--radius-lg);
   padding: 1.35rem 1.4rem;
   box-shadow: var(--shadow-lg);

@@ -538,7 +538,6 @@
 
 .v-ann-detail-hint {
   background: var(--v-cream);
-  border-left: 3px solid var(--v-brass);
   padding: 0.65rem 0.85rem;
   font-size: 0.9rem;
   margin: 1rem 0;

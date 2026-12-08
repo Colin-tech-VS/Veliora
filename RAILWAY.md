@@ -107,6 +107,22 @@
 - Non vérifié : réception réelle d'un push sur un téléphone (impossible en navigateur de test sans service
   push) ; le chiffrement et l'appel au service sont couverts par les tests.
 
+## Passage 5 (2026-12-08) — simplification demandée
+
+- **Lignes dorées retirées** : bordures d'accent dorées (haut / gauche des blocs) supprimées dans
+  `crm/assets/css/styles.css`, `mobile.css`, `vitrine/assets/css/vitrine.css`, `annonces.css`, `crm/auth.html`.
+  Ne pas en remettre : l'utilisateur n'en veut pas. Bloc actif = contour ardoise ou fond, jamais de filet doré.
+- **En-tête CRM simplifié** (`app-2026.css` section « Passage 5 », `shell-2026.js`) : il ne reste que
+  titre · recherche · cloche · avatar. L'avatar ouvre un menu (compte et export, inviter, portails,
+  notifications, déconnexion) qui déclenche les anciens boutons, masqués en CSS. Sur ordinateur, cloche + avatar
+  sont déplacés dans la barre de navigation (une seule barre, entrées en texte seul). Sur mobile, la recherche
+  se déplie avec la loupe, le bouton menu est remplacé par l'onglet « Plus » de la barre du bas
+  (Briefing · Prospects · Portails · Pipeline · Plus).
+- **Tableau de bord allégé** : `#ux-workflow` et les encarts `.onboarding-spot` masqués (le bandeau
+  « Premiers pas » suffit).
+- **Méga menu du site public** : bouton « Produit » dans la navigation des 5 pages (`.hx-mega*` dans
+  `veliora-2026.css`, logique dans `vitrine/assets/js/vitrine.js`) ; accordéon sur mobile.
+
 ## Tester en local
 
 ```bash

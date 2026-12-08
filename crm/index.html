@@ -19,10 +19,10 @@
   <meta property="og:image" content="https://veliora.fr/vitrine/assets/img/veliora-og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="/crm/manifest.webmanifest">
-  <link rel="stylesheet" href="/crm/assets/css/styles.css?v=71">
+  <link rel="stylesheet" href="/crm/assets/css/styles.css?v=71b">
   <link rel="stylesheet" href="/crm/assets/css/transactions.css?v=2">
-  <link rel="stylesheet" href="/crm/assets/css/mobile.css?v=41">
-  <link rel="stylesheet" href="/crm/assets/css/app-2026.css?v=1">
+  <link rel="stylesheet" href="/crm/assets/css/mobile.css?v=41b">
+  <link rel="stylesheet" href="/crm/assets/css/app-2026.css?v=2">
 </head>
 <body>
   <!-- Écran de chargement Veliora : logo animé, fond immobilier et messages
@@ -1571,11 +1571,11 @@
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
 
   <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Navigation principale">
-    <button type="button" data-view="dashboard" class="active"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Score</button>
+    <button type="button" data-view="dashboard" class="active"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Briefing</button>
     <button type="button" data-view="leads"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Prospects</button>
-    <button type="button" data-view="crawler"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"/></svg>Détection</button>
+    <button type="button" data-view="crawler"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"/></svg>Portails</button>
     <button type="button" data-view="pipeline"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2"/></svg>Pipeline</button>
-    <button type="button" data-view="map"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l5.447 2.724A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m0 0L9 7"/></svg>Carte</button>
+    <button type="button" id="nx-more" aria-label="Plus : toutes les rubriques"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Plus</button>
   </nav>
 
   <script src="/crm/assets/js/data.js?v=3"></script>
@@ -1588,15 +1588,15 @@
   <script src="/crm/assets/js/map.js?v=12"></script>
   <script src="/crm/assets/js/portal.js?v=1"></script>
   <script src="/crm/assets/js/transactions.js?v=3"></script>
-  <script src="/crm/assets/js/app.js?v=94"></script>
+  <script src="/crm/assets/js/app.js?v=94b"></script>
   <script src="/crm/assets/js/ai.js?v=6"></script>
   <script>
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/crm/sw.js?v=8", { scope: "/crm" }).then((reg) => {
+      navigator.serviceWorker.register("/crm/sw.js?v=9", { scope: "/crm" }).then((reg) => {
         reg.update().catch(() => {});
       }).catch(() => {});
     }
   </script>
-  <script src="/crm/assets/js/shell-2026.js?v=1" defer></script>
+  <script src="/crm/assets/js/shell-2026.js?v=2" defer></script>
 </body>
 </html>

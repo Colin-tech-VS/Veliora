@@ -52,6 +52,110 @@
   document.addEventListener("click", (e) => { if (!e.target.closest(".sidebar .nav-group")) closeMenus(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenus(); closePanel(); } });
 
+  /* ─── En-tête simplifié : recherche repliable (mobile), menu du compte, barre unique (ordinateur) ─── */
+  const header = document.querySelector(".app .header");
+  const headerBar = document.querySelector(".app .header-bar");
+  const headerEnd = document.querySelector(".app .header-end");
+  const sidebar = document.querySelector(".app > .sidebar");
+  const avatar = $("header-avatar");
+  let accountMenu = null;
+  const icon = (d) => `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+  if (headerEnd && header) {
+    const sb = document.createElement("button");
+    sb.type = "button";
+    sb.className = "header-icon-btn";
+    sb.id = "nx-search-btn";
+    sb.title = "Rechercher";
+    sb.setAttribute("aria-label", "Rechercher");
+    sb.setAttribute("aria-expanded", "false");
+    sb.innerHTML = icon('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>').replace("<svg ", '<svg width="18" height="18" ');
+    headerEnd.prepend(sb);
+    sb.addEventListener("click", () => {
+      const open = header.classList.toggle("nx-search-open");
+      sb.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) setTimeout(() => $("global-search")?.focus(), 60);
+    });
+  }
+
+  // Ordinateur : cloche + compte dans la barre de navigation ; mobile : dans l'en-tête.
+  if (headerEnd && headerBar && sidebar) {
+    const slot = document.createElement("div");
+    slot.className = "nx-slot";
+    sidebar.appendChild(slot);
+    const place = () => {
+      const target = desktop() ? slot : headerBar;
+      if (headerEnd.parentElement !== target) target.appendChild(headerEnd);
+      closeAccount();
+    };
+    place();
+    window.matchMedia("(min-width: 901px)").addEventListener("change", place);
+  }
+
+  function closeAccount() {
+    if (!accountMenu) return;
+    accountMenu.classList.remove("is-open");
+    avatar && avatar.setAttribute("aria-expanded", "false");
+  }
+
+  function openAccount() {
+    if (!accountMenu) {
+      accountMenu = document.createElement("div");
+      accountMenu.className = "nx-menu";
+      accountMenu.id = "nx-account-menu";
+      accountMenu.setAttribute("role", "menu");
+      document.body.appendChild(accountMenu);
+    }
+    const agency = ($("header-agency-name")?.textContent || "").trim() || "Mon agence";
+    const mail = avatar?.title || "";
+    const canInvite = $("btn-invite-collab") && !$("btn-invite-collab").hidden;
+    accountMenu.innerHTML = `
+      <div class="nx-menu-head"><b></b><span></span></div>
+      <button type="button" role="menuitem" data-act="account">${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>')}Compte et export</button>
+      ${canInvite ? `<button type="button" role="menuitem" data-act="invite">${icon('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M19 8v6M22 11h-6"/>')}Inviter un collaborateur</button>` : ""}
+      <button type="button" role="menuitem" data-act="portals">${icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>')}Portails surveillés</button>
+      <button type="button" role="menuitem" data-act="notif">${icon('<path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8z"/><path d="M10 20a2 2 0 004 0"/>')}Notifications</button>
+      <hr>
+      <button type="button" role="menuitem" class="nx-danger" data-act="logout">${icon('<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>')}Déconnexion</button>`;
+    accountMenu.querySelector(".nx-menu-head b").textContent = agency;
+    accountMenu.querySelector(".nx-menu-head span").textContent = mail;
+    const r = avatar.getBoundingClientRect();
+    accountMenu.style.top = Math.round(r.bottom + 10) + "px";
+    accountMenu.style.right = Math.max(12, Math.round(window.innerWidth - r.right)) + "px";
+    accountMenu.classList.add("is-open");
+    avatar.setAttribute("aria-expanded", "true");
+  }
+
+  if (avatar) {
+    avatar.setAttribute("role", "button");
+    avatar.setAttribute("tabindex", "0");
+    avatar.setAttribute("aria-haspopup", "menu");
+    avatar.setAttribute("aria-expanded", "false");
+    avatar.setAttribute("aria-label", "Menu du compte");
+    const toggleAccount = (e) => {
+      e.stopPropagation();
+      accountMenu && accountMenu.classList.contains("is-open") ? closeAccount() : openAccount();
+    };
+    avatar.addEventListener("click", toggleAccount);
+    avatar.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleAccount(e); } });
+    document.addEventListener("click", (e) => {
+      const act = e.target.closest("#nx-account-menu [data-act]")?.dataset.act;
+      if (act) {
+        closeAccount();
+        if (act === "account") $("btn-account-menu")?.click();
+        else if (act === "invite") $("btn-invite-collab")?.click();
+        else if (act === "portals") window.switchView && window.switchView("crawler");
+        else if (act === "notif") openPanel();
+        else if (act === "logout") $("btn-logout")?.click();
+      } else if (!e.target.closest("#nx-account-menu")) closeAccount();
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAccount(); });
+    window.addEventListener("resize", closeAccount);
+  }
+
+  // Onglet « Plus » de la barre mobile : ouvre le menu complet.
+  $("nx-more")?.addEventListener("click", () => $("mobile-nav-toggle")?.click());
+
   /* ─── Raccourcis d'application : /crm?view=… ─── */
   window.addEventListener("load", () => {
     const view = new URLSearchParams(location.search).get("view");

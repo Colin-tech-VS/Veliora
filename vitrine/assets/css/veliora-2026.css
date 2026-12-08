@@ -789,3 +789,118 @@ body.vitrine {
 
 /* Colonne de boutons du bloc tarif : hauteur naturelle (pas d'étirement). */
 .hx-price-main .hx-actions .v-btn { flex: 0 0 auto; width: 100%; }
+
+/* ─── Méga menu ─── */
+.vitrine .v-nav-inner { position: relative; }
+.hx-mega { position: static; }
+
+.hx-mega-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--v-ink-soft);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.hx-mega-btn svg { transition: transform 0.25s var(--v-ease); }
+.hx-mega-btn:hover, .hx-mega.is-open .hx-mega-btn { background: var(--v-sand); color: var(--v-ink); }
+.hx-mega.is-open .hx-mega-btn svg { transform: rotate(180deg); }
+
+.hx-mega-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  max-width: 920px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.95fr;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #fffdf9;
+  border: 1px solid var(--v-border);
+  border-radius: 26px;
+  box-shadow: 0 2px 4px rgba(21, 32, 43, 0.04), 0 30px 70px rgba(21, 32, 43, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.22s var(--v-ease), transform 0.22s var(--v-ease), visibility 0.22s;
+}
+
+/* pont invisible entre le bouton et le panneau */
+.hx-mega-panel::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+.hx-mega.is-open .hx-mega-panel { opacity: 1; visibility: visible; transform: none; }
+
+.hx-mega-col { padding: 0.5rem; display: flex; flex-direction: column; gap: 2px; }
+.hx-mega-title { margin: 0 0 0.35rem; padding: 0 0.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--v-ink-muted, #6d7884); }
+
+.hx-mega-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.6rem;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--v-ink);
+  transition: background 0.2s;
+}
+
+.hx-mega-item:hover { background: var(--v-sand); }
+.hx-mega-ic { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--v-sand); color: var(--v-navy); transition: background 0.2s, color 0.2s; }
+.hx-mega-item:hover .hx-mega-ic { background: var(--v-navy); color: #fff; }
+.hx-mega-item b { display: block; font-size: 0.94rem; font-weight: 650; line-height: 1.25; }
+.hx-mega-item small { display: block; margin-top: 0.15rem; font-size: 0.8rem; line-height: 1.35; color: var(--v-ink-soft); }
+
+.hx-mega-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.25rem;
+  border-radius: 18px;
+  background: var(--v-navy);
+  color: #c9d3dc;
+  text-decoration: none;
+  transition: transform 0.25s var(--v-ease);
+}
+
+.hx-mega-feature:hover { transform: translateY(-2px); }
+.hx-mega-tag { align-self: flex-start; padding: 0.2rem 0.6rem; border-radius: 99px; background: rgba(255, 255, 255, 0.1); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
+.hx-mega-feature b { font-family: var(--v-serif); font-weight: 500; font-size: 1.3rem; line-height: 1.2; color: #fff; }
+.hx-mega-panel .hx-mega-feature small { display: block; font-size: 0.84rem; line-height: 1.45; color: #c9d3dc; }
+.hx-mega-cta { margin-top: auto; padding-top: 0.4rem; font-size: 0.88rem; font-weight: 650; color: #fff; }
+
+@media (max-width: 768px) {
+  .hx-mega { width: 100%; }
+  .hx-mega-btn { width: 100%; justify-content: space-between; padding: 0.75rem 0.8rem; font-size: 1rem; color: var(--v-ink); }
+  .hx-mega-panel {
+    position: static;
+    display: none;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+    padding: 0.25rem 0 0.5rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .hx-mega.is-open .hx-mega-panel { display: grid; }
+  .hx-mega-col { padding: 0; }
+  .hx-mega-title { display: none; }
+  .hx-mega-item small { display: none; }
+  .hx-mega-item { align-items: center; padding: 0.45rem 0.6rem; }
+  .hx-mega-feature { margin-top: 0.4rem; padding: 1rem; }
+  .vitrine .v-nav-links.open { max-height: calc(100dvh - 110px); overflow-y: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) { .hx-mega-panel, .hx-mega-btn svg, .hx-mega-feature { transition: none; } }

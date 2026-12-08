@@ -1178,7 +1178,6 @@ body {
   border-radius: var(--radius-lg);
   color: var(--text-primary);
   border: 1px solid var(--border);
-  border-top: 3px solid var(--v-brass-light);
 }
 
 .crm-hero-kicker {
@@ -1243,7 +1242,6 @@ body {
   padding: 1.25rem;
   background: var(--v-sand);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--v-brass);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
@@ -1360,7 +1358,6 @@ body {
   margin-bottom: 0.85rem;
   background: linear-gradient(145deg, rgba(11, 18, 32, 0.05), rgba(42, 74, 92, 0.09));
   border: 1px solid var(--border);
-  border-left: 4px solid var(--brand-gold-dark, #9a7b2e);
   border-radius: var(--radius-md);
 }
 
@@ -2366,7 +2363,6 @@ body {
   width: 1rem;
   height: 1rem;
   border: 2px solid var(--border);
-  border-top-color: var(--v-brass);
   border-radius: 50%;
   animation: estSpin 0.7s linear infinite;
 }
@@ -4458,7 +4454,6 @@ tr.lead-row-flash td {
   margin-bottom: 1.25rem;
   border-color: var(--border);
   background: var(--bg-surface);
-  border-top: 3px solid var(--v-brass-light);
 }
 
 .analyze-ai-card .card-header {
@@ -7830,7 +7825,6 @@ body:has(.crawl-dock.open) .script-dock.open {
   padding: 0.6rem 0.75rem;
   border-radius: var(--radius);
   background: rgba(148, 163, 184, 0.08);
-  border-left: 3px solid var(--amber-500);
 }
 .playbook-objection p {
   margin: 0.25rem 0 0;
@@ -7936,7 +7930,6 @@ body:has(.crawl-dock.open) .script-dock.open {
 .roi-banner {
   background: var(--v-sand);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--v-brass);
   border-radius: var(--radius-md);
   padding: 1rem 1.25rem;
   margin-bottom: 1.25rem;
@@ -9196,7 +9189,6 @@ body:has(.crawl-dock.open) .script-dock.open {
   color: var(--v-ink);
   padding: 0.5rem 0.7rem;
   background: linear-gradient(90deg, rgba(154, 115, 73, 0.1), transparent);
-  border-left: 3px solid var(--v-brass);
   border-radius: 0 8px 8px 0;
 }
 .ai-msg-assistant .ai-msg-bubble .ai-md-h3:first-child {
@@ -9557,7 +9549,6 @@ body:has(.crawl-dock.open) .script-dock.open {
   color: var(--text-primary);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  border-left: 3px solid var(--brand-accent-light, #c4a574);
 }
 
 .crawler-hero .veille-feed-panel .form-hint {
@@ -9582,7 +9573,6 @@ body:has(.crawl-dock.open) .script-dock.open {
   color: var(--text-primary);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  border-left: 3px solid var(--brand-accent-light, #c4a574);
 }
 
 .veille-feed-head {

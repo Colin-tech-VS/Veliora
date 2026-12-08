@@ -267,7 +267,6 @@ body.vitrine main {
 .v-offre-hero-quote {
   margin: 0 0 1.25rem;
   padding-left: 1rem;
-  border-left: 3px solid var(--v-brass);
   font-size: 0.95rem;
   color: var(--v-ink-soft);
   line-height: 1.55;
@@ -547,7 +546,6 @@ body.vitrine main {
   border: 1px solid var(--v-border);
   border-radius: var(--v-radius);
   padding: 1.35rem 1.25rem;
-  border-top: 3px solid var(--v-brass-light);
 }
 
 .v-suite-card h3 {
@@ -609,7 +607,6 @@ body.vitrine main {
 
 .v-gallery-card--accent .v-gallery-cap {
   background: var(--v-sand);
-  border-top-color: var(--v-brass-light);
 }
 
 /* Band */
@@ -1465,7 +1462,6 @@ body.vitrine main {
   border: 1px solid var(--v-border);
   border-radius: var(--v-radius);
   padding: 1.2rem 1.25rem;
-  border-top: 3px solid var(--v-brass-light);
 }
 
 .v-offre-bento-card--wide {
@@ -1490,7 +1486,6 @@ body.vitrine main {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  border-top: 3px solid var(--v-brass-light);
 }
 
 .v-offre-bento-card h3 {
@@ -1600,7 +1595,6 @@ body.vitrine main {
   margin: 0 0 1.25rem;
   padding: 1rem 1.1rem;
   background: var(--v-sand);
-  border-left: 3px solid var(--v-brass);
   font-size: 0.92rem;
   color: var(--v-ink-soft);
   line-height: 1.5;

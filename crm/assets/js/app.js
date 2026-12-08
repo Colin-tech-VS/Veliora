@@ -1205,6 +1205,7 @@ function setupMobileNav() {
 
   document.querySelectorAll(".mobile-bottom-nav button").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (!btn.dataset.view) return;
       switchView(btn.dataset.view);
       closeMobileSidebar();
       document.querySelectorAll(".mobile-bottom-nav button").forEach((b) => {
