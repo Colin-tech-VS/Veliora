@@ -549,7 +549,7 @@
 
   bindRange("lp-surface", "lp-surface-out", (v) => `${v} m²`);
   bindRange("lp-rooms", "lp-rooms-out", (v) => String(v));
-  bindRange("lp-floor", "lp-floor-out", (v) => (v === 0 ? "RDC" : String(v));
+  bindRange("lp-floor", "lp-floor-out", (v) => (v === 0 ? "RDC" : String(v)));
   bindFormChipClicksOnce();
 
   applySchema(FALLBACK);

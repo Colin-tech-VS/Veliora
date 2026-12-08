@@ -2,7 +2,7 @@
 
 > À relire en premier à chaque reprise du dossier Railway, et à mettre à jour à chaque passage.
 
-## État (dernière mise à jour : 2026-12-08)
+## État (dernière mise à jour : 2026-12-08, passage 3 — refonte vitrine + Postgres + Stripe)
 
 | Élément | Valeur |
 |---|---|
@@ -10,10 +10,12 @@
 | Environnement | `production` — id `682d57ff-1f2c-463b-9e6c-d06255555b9e` |
 | Service | `web` — id `904a0479-44d6-410b-9383-3a8da4342b5b` |
 | URL publique | https://web-production-75f8d134.up.railway.app |
-| Volume | `web-volume` monté sur `/data` (SQLite + sauvegardes) |
+| Base de données | service Railway `Postgres` — id `b9d695ea-d2b2-4e83-a3c7-88937e3f305c`, image `ghcr.io/railwayapp-templates/postgres-ssl:17`, volume `postgres-volume` sur `/var/lib/postgresql/data` |
+| Lien web → base | `DATABASE_URL=${{Postgres.DATABASE_URL}}` (réseau privé `postgres.railway.internal`) ; schéma créé au boot via `VELIORA_AUTO_SCHEMA=true` |
+| Volume web | `web-volume` monté sur `/data` (ancien SQLite, plus utilisé ; sert aux sauvegardes/fichiers) |
 | Dépôt source | `Colin-tech-VS/Veliora` |
 | Branche auto-déployée | `main` |
-| Région | `sfo` (défaut Railway ; envisager `europe-west4` avant d'y mettre des données) |
+| Région | `europe-west4-drams3a` (Pays-Bas) pour `web` et `Postgres` |
 | Port | `PORT=8080` (domaine Railway ciblé sur 8080) |
 
 ## Comment ça marche
@@ -35,7 +37,6 @@
   `PORT=8080`, `FLASK_SECRET_KEY` (générée aléatoirement, propre à Railway).
 - **Non posées (secrets que seul le propriétaire possède)** — à ajouter dans
   Railway → service `web` → Variables :
-  - `DATABASE_URL` (Supabase) — sans elle l'app tourne sur une base **SQLite vide** dans le volume
   - `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`
   - `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
   - `SUPPORT_EMAIL`, `LEGAL_SIRET`, `LEGAL_ADDRESS`, `LEGAL_HOSTING`, `LEGAL_EMAIL`, `DEMO_BOOKING_URL`
@@ -56,8 +57,34 @@
 ## Reste à faire
 
 - [x] Fichiers de déploiement fusionnés dans `main`, déclencheur Railway basculé sur `main` (2026-12-08).
-- [ ] Ajouter les secrets ci-dessus dans Railway (au minimum `DATABASE_URL` pour retrouver les données de prod).
+- [ ] Ajouter les secrets Stripe / SMTP ci-dessus dans Railway (la base est déjà branchée).
+- [ ] Stripe : créer le webhook `https://<domaine>/api/billing/webhook` (événements `checkout.session.completed`,
+      `customer.subscription.created/updated/deleted`, `invoice.paid`, `invoice.payment_failed`) et poser `STRIPE_WEBHOOK_SECRET`.
+      Tant que `STRIPE_SECRET_KEY` est vide, le paiement est désactivé et les nouvelles agences sont actives sans payer.
+- [ ] Base Railway neuve (vide) : migrer les données Supabase si besoin (`pg_dump` → `psql`), non fait.
 - [ ] Si Railway remplace Scalingo/OVH : domaine `veliora.fr` (Railway → Networking → Custom domain),
       mettre à jour `APP_PUBLIC_URL` / `SITE_URL`, et le webhook Stripe.
 - [ ] Attention : deux instances sur la même base Supabase = garder `CRAWL_AUTO_START=false`
       sur l'une des deux pour ne pas doubler la veille.
+
+## Passage 3 (2026-12-08) — ce qui a changé
+
+- **Vitrine refaite** : nouvelle couche `vitrine/assets/css/veliora-2026.css` (chargée après `vitrine.css`
+  sur les 5 pages) — polices Fraunces + Manrope, navigation flottante, boutons, pied de page ;
+  `vitrine/index.html` réécrit (classes `.hx-*`) + `vitrine/assets/js/home.js` (calculateur de
+  rentabilité, FAQ). Les identifiants lus par `vitrine.js` (prix, support, démo) sont conservés.
+  Le CRM (`/crm`, `/crm/auth`) n'a pas été restylé.
+- **Stripe réparé** (`crm/billing/stripe_service.py`) : avec stripe-python 17, `StripeObject` n'est plus
+  un dict → le webhook et le retour Checkout plantaient. Conversion en dict (`_plain`), fin de période
+  lue sur les items, abonnement d'une facture lu dans `parent`, `customer_update` pour un client existant,
+  e-mails de bienvenue envoyés une seule fois. `stripe` borné `<18`. Tests : `tests/test_billing_stripe.py`.
+- **Estimation réparée** : erreur de syntaxe dans `vitrine/assets/js/estimation-lp.js` (ligne 552) qui
+  bloquait tout le script de la page `/estimation`.
+- **PostgreSQL standard validé** en local (Docker) : création du schéma (26 tables), inscription, connexion.
+
+## Tester en local
+
+```bash
+docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
+python -m unittest discover -s tests      # 69 tests ; test_portal_inquiry demande pytest
+```

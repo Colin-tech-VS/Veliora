@@ -31,16 +31,17 @@
   <meta property="og:url" content="https://veliora.fr/">
   <meta property="og:image" content="https://veliora.fr/vitrine/assets/img/veliora-og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#152a36">
+  <meta name="theme-color" content="#f6f2ea">
   <link rel="icon" href="/favicon.ico" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/vitrine/assets/img/veliora-icon-180.png">
   <title>Logiciel de pige immobilière pour agences — Veliora · 500 €/mois</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <link rel="stylesheet" href="/crm/assets/css/veliora-brand.css?v=3">
-  <link rel="stylesheet" href="/vitrine/assets/css/vitrine.css?v=51">
+  <link rel="stylesheet" href="/vitrine/assets/css/vitrine.css?v=52">
+  <link rel="stylesheet" href="/vitrine/assets/css/veliora-2026.css?v=1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -139,11 +140,12 @@
   </script>
 </head>
 <body class="vitrine vitrine-home">
+  <a class="hx-skip" href="#contenu">Aller au contenu</a>
   <header class="v-nav" id="top">
     <div class="v-nav-inner">
       <a href="/" class="v-brand" aria-label="Veliora — accueil">
         <span class="v-logo-mark" aria-hidden="true">
-          <img src="/crm/assets/img/veliora-logo.svg?v=1" alt="" width="28" height="28" decoding="async">
+          <img src="/crm/assets/img/veliora-logo.svg?v=1" alt="" width="24" height="24" decoding="async">
         </span>
         Veliora
       </a>
@@ -164,444 +166,390 @@
     </div>
   </header>
 
-  <main>
-    <!-- Hero agences -->
-    <section class="v-hero v-reveal" aria-labelledby="hero-title">
-      <div class="v-hero-grid">
-        <div class="v-hero-copy">
-          <p class="v-eyebrow">Agences immobilières · Un seul abonnement</p>
-          <h1 id="hero-title">Arrêtez de trier les portails.<br><em>Appelez les bons vendeurs.</em></h1>
-          <p class="v-lead">
-            <strong>500 € HT / mois / agence</strong> — Veliora surveille Leboncoin, PAP, SeLoger et vos autres sites,
-            note chaque annonce (Score Mandat™), puis vous dit <strong>qui appeler en premier</strong> et pourquoi.
+  <main id="contenu">
+    <!-- Hero -->
+    <section class="hx-hero" aria-labelledby="hero-title">
+      <div class="hx-wrap hx-hero-grid">
+        <div>
+          <p class="hx-kicker">Pige immobilière · Pour les agences</p>
+          <h1 id="hero-title">Arrêtez de trier les portails. <em>Appelez les bons vendeurs.</em></h1>
+          <p class="hx-hero-lead">
+            Veliora surveille Leboncoin, PAP, SeLoger et vos autres sites, note chaque annonce
+            avec le <strong>Score Mandat™</strong>, puis vous dit <strong>qui appeler en premier</strong> et pourquoi.
             Le suivi va jusqu’au mandat signé et à la vente, dans le même outil.
           </p>
-          <p class="v-hero-quote">En pratique : le matin vous ouvrez le <strong>Briefing</strong>, vous appelez dans l’ordre, vous faites avancer l’affaire (mandat → acquéreur → compromis). <strong>Un mandat exclusif (~3 000 €)</strong> rentabilise l’abonnement.</p>
-          <div class="v-hero-price">
-            <span class="v-hero-price-num"><span id="home-hero-price-ht">500</span> €</span>
-            <span class="v-hero-price-meta">HT / mois · collaborateurs illimités · tout inclus (pas de module caché)</span>
-          </div>
-          <div class="v-hero-actions">
-            <a href="/crm/auth?tab=register" class="v-btn v-btn-primary v-btn-lg">Créer mon espace agence</a>
+          <div class="hx-actions">
+            <a href="/crm/auth?tab=register" class="v-btn v-btn-primary v-btn-lg">Créer mon espace agence <span class="hx-arrow" aria-hidden="true">→</span></a>
             <a href="/#fonctionnement" class="v-btn v-btn-secondary v-btn-lg">Voir comment ça marche</a>
           </div>
-          <ul class="v-hero-chips" aria-label="Fonctionnalités clés">
-            <li>Veille auto</li>
-            <li>Briefing matin</li>
-            <li>Pipeline affaires</li>
+          <p class="hx-hero-meta"><strong><span id="home-hero-price-ht">500</span> € HT / mois / agence</strong> · collaborateurs illimités · tout inclus, sans module caché</p>
+          <ul class="hx-trust" aria-label="Points clés">
+            <li>Veille automatique</li>
+            <li>Score expliqué ligne par ligne</li>
+            <li>Données isolées par agence</li>
           </ul>
         </div>
-        <figure class="v-hero-photo">
-          <img src="/vitrine/assets/img/hero-facade.jpg" alt="Façade d'immeuble — le marché immobilier de votre secteur" width="1200" height="800" loading="eager" decoding="async" fetchpriority="high">
-          <figcaption>Votre secteur, vos portails, vos priorités d’appel.</figcaption>
-        </figure>
-      </div>
-    </section>
 
-    <!-- Comment ça marche (parcours exact) -->
-    <section class="v-section v-home-how v-reveal" id="fonctionnement" aria-labelledby="how-title">
-      <div class="v-section-head">
-        <span class="v-label">Comment Veliora fonctionne</span>
-        <h2 id="how-title">De la veille au mandat — en 5 étapes claires</h2>
-        <p class="sub">Pas de boîte noire : chaque matin vous savez quoi faire, dans quel ordre, et avec quels arguments.</p>
-      </div>
-      <ol class="v-home-how-flow">
-        <li class="v-home-how-step">
-          <span class="v-home-how-num" aria-hidden="true">1</span>
-          <h3>Vos portails sont surveillés</h3>
-          <p>Vous ajoutez vos pages de recherche (Leboncoin, PAP, SeLoger, sites agence…). Veliora détecte les nouvelles annonces et met à jour prix, contacts, photos.</p>
-        </li>
-        <li class="v-home-how-step">
-          <span class="v-home-how-num" aria-hidden="true">2</span>
-          <h3>Le Briefing vous dit qui appeler</h3>
-          <p>À l’ouverture du CRM : liste priorisée par <strong>Score Mandat™</strong> (particulier, ancienneté, baisse de prix, DVF…). Chaque score est expliqué ligne par ligne.</p>
-        </li>
-        <li class="v-home-how-step">
-          <span class="v-home-how-num" aria-hidden="true">3</span>
-          <h3>Vous appelez avec le bon angle</h3>
-          <p>Fiche prospect, comparatif DVF, synthèse d’appel et scripts selon le profil vendeur — vous n’improvisez plus au téléphone.</p>
-        </li>
-        <li class="v-home-how-step">
-          <span class="v-home-how-num" aria-hidden="true">4</span>
-          <h3>L’affaire avance dans le pipeline</h3>
-          <p>Prise en charge → mandat (vente ou location) → publication sur votre catalogue → <strong>rapprochement automatique</strong> des acquéreurs/locataires compatibles.</p>
-        </li>
-        <li class="v-home-how-step">
-          <span class="v-home-how-num" aria-hidden="true">5</span>
-          <h3>Jusqu’à la vente conclue</h3>
-          <p>Visite, dossier acquéreur, compromis, commission enregistrée. Le bien vendu sort de la liste Prospects — vous gardez l’historique dans Affaires &amp; Commissions.</p>
-        </li>
-      </ol>
-      <p class="v-home-how-foot">Complète Hektor, Apimo ou votre CRM principal : Veliora est dédié à la <strong>prospection mandat</strong>, pas à la gestion locative complète.</p>
-    </section>
-
-    <!-- 500 € — ce que vous achetez -->
-    <section class="v-section v-home-500 v-reveal" id="offre-500" aria-labelledby="offer-500-title">
-      <div class="v-home-500-grid">
-        <div class="v-home-500-pay">
-          <span class="v-label">Tarif unique</span>
-          <h2 id="offer-500-title"><span id="home-price-ht-block">500</span> € HT <span class="v-home-500-period">/ mois / agence</span></h2>
-          <p class="v-home-500-ttc">Soit <strong><span id="home-price-ttc-block">600</span> € TTC</strong> (TVA 20 %) · <strong>collaborateurs illimités</strong> · données isolées par agence</p>
-          <p class="v-home-500-lead">Vous ne payez pas « un logiciel de plus ». Vous payez pour <strong>gagner 2 à 4 h de veille par jour</strong> et concentrer vos appels sur les vendeurs où un mandat est plausible.</p>
-          <div class="v-home-500-roi">
-            <strong>Rentabilité simple</strong>
-            <p>1 mandat exclusif ≈ 3 000 € de commission → <span class="v-home-500-roi-highlight">+2 500 € net*</span> après abonnement. Deux mandats : l’outil est largement rentabilisé.</p>
-            <p class="v-home-500-roi-foot">*Estimation indicative, hors charges agence</p>
+        <div class="hx-stage" aria-label="Aperçu illustratif du Briefing Veliora">
+          <div class="hx-float hx-float--a" aria-hidden="true">
+            <small>Nouveau signal</small>
+            Prix baissé de 9 % · PAP
           </div>
-          <a href="/crm/auth?tab=register" class="v-btn v-btn-primary v-btn-lg">Démarrer — configuration guidée</a>
+          <div class="hx-app" role="img" aria-label="Exemple de Briefing : trois vendeurs classés par Score Mandat, 87, 74 et 61 sur 100.">
+            <div class="hx-app-bar" aria-hidden="true">
+              <div>
+                <div class="hx-app-title">Briefing du matin</div>
+                <div class="hx-app-date">3 vendeurs à appeler en priorité</div>
+              </div>
+              <span class="hx-pill">Veille à jour</span>
+            </div>
+            <ul class="hx-leads" aria-hidden="true">
+              <li class="hx-lead">
+                <div class="hx-score" style="--p:87"><span>87</span></div>
+                <div>
+                  <p class="hx-lead-title">Maison 5 pièces · 118 m²</p>
+                  <p class="hx-lead-sub">Particulier · 53 jours en ligne</p>
+                  <ul class="hx-tags"><li>Sans agence</li><li>Baisse −9 %</li><li>Sous le marché DVF</li></ul>
+                </div>
+                <span class="hx-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+              </li>
+              <li class="hx-lead">
+                <div class="hx-score hx-score--mid" style="--p:74"><span>74</span></div>
+                <div>
+                  <p class="hx-lead-title">Appartement T3 · 67 m²</p>
+                  <p class="hx-lead-sub">Particulier · 31 jours en ligne</p>
+                  <ul class="hx-tags"><li>Téléphone présent</li><li>Prix au-dessus du DVF</li></ul>
+                </div>
+                <span class="hx-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+              </li>
+              <li class="hx-lead">
+                <div class="hx-score hx-score--low" style="--p:61"><span>61</span></div>
+                <div>
+                  <p class="hx-lead-title">Studio · 24 m²</p>
+                  <p class="hx-lead-sub">Particulier · 12 jours en ligne</p>
+                  <ul class="hx-tags"><li>Annonce récente</li></ul>
+                </div>
+                <span class="hx-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+              </li>
+            </ul>
+          </div>
+          <div class="hx-float hx-float--b" aria-hidden="true">
+            <small>Pipeline</small>
+            RDV estimation → mandat
+          </div>
+          <p class="hx-example-note">Exemple illustratif — vos annonces réelles apparaissent après la première veille.</p>
         </div>
-        <div class="v-home-500-inclus">
-          <h3 class="v-home-500-inclus-title">Tout est inclus dans les 500 € — rien en supplément</h3>
-          <ul class="v-home-500-list">
-            <li><strong>Veille multi-portails</strong> — manuelle ou automatique (~5 min), jusqu’à 25 URLs de recherche / agence</li>
-            <li><strong>Briefing &amp; Score Mandat™</strong> — priorisation quotidienne, critères visibles</li>
-            <li><strong>CRM Prospects + Pipeline + Affaires</strong> — une carte = une action (mandat, client, visite…)</li>
-            <li><strong>Scripts &amp; synthèse d’appel</strong> — angles personnalisés selon l’annonce</li>
-            <li><strong>Comparatif DVF</strong> — prix vs ventes réelles (annonces en vente)</li>
-            <li><strong>Mandats vente &amp; location</strong> — modèles, validation vendeur + agent, envoi email</li>
-            <li><strong>Clients acquéreurs / locataires</strong> — import CSV, rapprochement intelligent par bien</li>
-            <li><strong>Catalogue public</strong> — publiez vos mandats sur veliora.fr depuis le CRM</li>
-            <li><strong>Estimateur vendeur</strong> — les propriétaires de votre secteur remontent dans votre radar</li>
-            <li><strong>Import par URL</strong> — analyse immédiate d’une annonce sans attendre la veille</li>
-            <li><strong>Support</strong> — aide à configurer votre premier secteur, réponse visée sous 24 h ouvrées</li>
-          </ul>
-          <p class="v-home-500-honest">Transparence : Veliora ne garantit pas un mandat — il vous aide à <strong>viser les bonnes cibles</strong>. Accès portails parfois limités (ex. Leboncoin) ; DVF hors Alsace-Moselle / Mayotte.</p>
-          <p class="v-home-500-link"><a href="/offre">Comparer en détail, limites et FAQ tarif →</a></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Propriétaires — estimation seule -->
-    <section class="v-owner-strip v-reveal" id="proprietaires" aria-labelledby="owner-strip-title">
-      <div class="v-owner-strip-inner">
-        <div class="v-owner-strip-copy">
-          <span class="v-label">Propriétaires vendeurs</span>
-          <h2 id="owner-strip-title">Vous vendez votre bien&nbsp;? Une seule démarche gratuite.</h2>
-          <p><strong>Estimation indicative</strong> (données DVF, ventes réelles de votre commune) — sans compte, sans paiement. Les agences de votre secteur peuvent voir votre demande dans leur espace pro.</p>
-          <p class="v-owner-strip-note">La publication d’annonces en ligne n’est pas ouverte aux particuliers : seules les <strong>agences abonnées</strong> publient via le CRM.</p>
-        </div>
-        <a href="/estimation" class="v-btn v-btn-primary v-btn-lg">Estimer mon bien gratuitement</a>
       </div>
     </section>
 
     <!-- Portails -->
-    <section class="v-strip v-reveal" aria-label="Portails surveillés">
-      <div class="v-strip-inner">
+    <section class="hx-portals" aria-label="Portails surveillés">
+      <div class="hx-wrap hx-portals-inner">
         <p>Veille configurable sur les portails où vos mandats naissent</p>
-        <div class="v-strip-logos">
-          <span>Leboncoin</span>
-          <span>PAP</span>
-          <span>SeLoger</span>
-          <span>Bien'ici</span>
-          <span>ParuVendu</span>
-          <span class="v-strip-more">+ vos URLs</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Agences -->
-    <section class="v-section v-split v-reveal" id="agences">
-      <div class="v-split-media">
-        <img src="/vitrine/assets/img/agency-office.jpg" alt="Équipe d'agence immobilière au travail" width="1200" height="675" loading="lazy" decoding="async">
-      </div>
-      <div class="v-split-copy">
-        <span class="v-label">Pour les agences</span>
-        <h2>Conçu pour les directeurs et négociateurs qui cherchent des mandats</h2>
-        <p>
-          Veliora est un <strong>CRM mandats</strong> : veille portails, scoring, pipeline et scripts.
-          Complète Hektor ou Apimo — il se concentre sur la <strong>prospection vendeur</strong>.
-        </p>
-        <ul class="v-check-list">
-          <li>Équipes de 2 à 30 collaborateurs sur un même compte</li>
-          <li><strong>Publiez vos mandats</strong> sur le catalogue public depuis le CRM (onglet Portail annonces)</li>
-          <li>Données isolées par agence · territoire par ville</li>
+        <ul>
+          <li>Leboncoin</li>
+          <li>PAP</li>
+          <li>SeLoger</li>
+          <li>Bien’ici</li>
+          <li>ParuVendu</li>
+          <li class="is-more">+ vos URLs</li>
         </ul>
       </div>
     </section>
 
-    <!-- Produit honnête -->
-    <section class="v-section v-suite v-reveal" id="produit">
-      <div class="v-section-head">
-        <span class="v-label">Tout est dans l’abonnement</span>
-        <h2>Un outil complet, centré sur le mandat</h2>
-        <p class="sub">Veille portails, CRM mandats et briefing du matin — tout dans un seul espace. Le livrable : une liste priorisée à consulter dans l’application (pas un email automatique chaque matin).</p>
-      </div>
-      <div class="v-suite-grid v-reveal-group">
-        <article class="v-suite-card" data-reveal-delay>
-          <h3>Veille portails</h3>
-          <p>Vos sites de recherche par agence, mise à jour manuelle ou automatique (~5 min), détection des annonces et enrichissement des fiches.</p>
-        </article>
-        <article class="v-suite-card" data-reveal-delay>
-          <h3>Score Mandat™</h3>
-          <p>Score 0–100 par règles métier transparentes : particulier, ancienneté, baisse de prix, DVF (annonces en vente), téléphone… Chaque point est affiché.</p>
-        </article>
-        <article class="v-suite-card" data-reveal-delay>
-          <h3>CRM mandats</h3>
-          <p>Pipeline : à contacter → contacté → RDV → mandat. Fiches vendeurs, modèles de mandats vente/location, export CSV prospects, collaborateurs sur le compte agence.</p>
-        </article>
-        <article class="v-suite-card" data-reveal-delay>
-          <h3>Synthèse & scripts</h3>
-          <p>Paragraphes rédigés à partir des signaux de l’annonce (particulier, ancienneté, baisse, DVF…). Scripts d’appel adaptés au profil du vendeur.</p>
-        </article>
-        <article class="v-suite-card" data-reveal-delay>
-          <h3>Comparatif DVF</h3>
-          <p>Prix/m² comparé aux ventes DVF récentes de la commune (<a href="https://app.dvf.etalab.gouv.fr/" target="_blank" rel="noopener">données Etalab</a>) — <strong>vente uniquement</strong>, hors Alsace-Moselle et Mayotte.</p>
-        </article>
-        <article class="v-suite-card" data-reveal-delay>
-          <h3>Import par URL</h3>
-          <p>Collez l’URL d’une annonce : fiche, score et synthèse d’appel sans attendre le prochain passage de veille.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Galerie biens -->
-    <section class="v-section v-gallery v-reveal">
-      <div class="v-gallery-grid v-reveal-group">
-        <article class="v-gallery-card" data-reveal-delay>
-          <img src="/vitrine/assets/img/apartment-interior.jpg" alt="Appartement en vente" width="800" height="600" loading="lazy" decoding="async">
-          <div class="v-gallery-cap"><h3>Appartements</h3><p>Centres-villes, investissement, duplex</p></div>
-        </article>
-        <article class="v-gallery-card" data-reveal-delay>
-          <img src="/vitrine/assets/img/house-exterior.jpg" alt="Maison avec jardin" width="800" height="600" loading="lazy" decoding="async">
-          <div class="v-gallery-cap"><h3>Maisons</h3><p>Pavillons, villas, secteurs périurbains</p></div>
-        </article>
-        <article class="v-gallery-card v-gallery-card--accent" data-reveal-delay>
-          <img src="/vitrine/assets/img/mandate-keys.jpg" alt="Clés et mandat signé" width="400" height="400" loading="lazy" decoding="async">
-          <div class="v-gallery-cap"><h3>Le mandat</h3><p>Objectif : RDV et signature</p></div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Score -->
-    <section class="v-band v-band--paper v-reveal" id="score-mandat">
-      <div class="v-band-inner v-split">
-        <div class="v-split-media">
-          <img src="/vitrine/assets/img/mandate-keys.jpg" alt="Remise des clés — objectif mandat signé" width="800" height="600" loading="lazy" decoding="async">
+    <!-- Comment ça marche -->
+    <section class="hx-section v-reveal" id="fonctionnement" aria-labelledby="how-title">
+      <div class="hx-wrap">
+        <div class="hx-head">
+          <p class="hx-kicker">Comment Veliora fonctionne</p>
+          <h2 id="how-title">De la veille au mandat, <span class="hx-accent">en cinq étapes claires.</span></h2>
+          <p>Pas de boîte noire : chaque matin vous savez quoi faire, dans quel ordre, et avec quels arguments.</p>
         </div>
-        <div class="v-split-copy">
-          <span class="v-label">Score Mandat™</span>
-          <h2>Un score lisible en trois secondes</h2>
-          <p>Chaque vendeur reçoit une note et des raisons affichées : sans agence, jours en ligne, baisse de prix, position DVF (si vente)… Plus une recommandation d’appel.</p>
-          <ul class="v-score-reasons">
-            <li>Vendeur particulier</li>
-            <li>53 jours en ligne</li>
-            <li>Prix baissé de 9 %</li>
-            <li>Sous le marché DVF</li>
+        <ol class="hx-steps">
+          <li class="hx-step">
+            <h3>Vos portails sont surveillés</h3>
+            <p>Vous ajoutez vos pages de recherche (Leboncoin, PAP, SeLoger, sites agence…). Veliora détecte les nouvelles annonces et met à jour prix, contacts, photos.</p>
+          </li>
+          <li class="hx-step">
+            <h3>Le Briefing vous dit qui appeler</h3>
+            <p>À l’ouverture du CRM : liste priorisée par <strong>Score Mandat™</strong> (particulier, ancienneté, baisse de prix, DVF…). Chaque score est expliqué.</p>
+          </li>
+          <li class="hx-step">
+            <h3>Vous appelez avec le bon angle</h3>
+            <p>Fiche prospect, comparatif DVF, synthèse d’appel et scripts selon le profil vendeur — vous n’improvisez plus au téléphone.</p>
+          </li>
+          <li class="hx-step">
+            <h3>L’affaire avance dans le pipeline</h3>
+            <p>Prise en charge → mandat (vente ou location) → publication sur votre catalogue → <strong>rapprochement automatique</strong> des acquéreurs compatibles.</p>
+          </li>
+          <li class="hx-step">
+            <h3>Jusqu’à la vente conclue</h3>
+            <p>Visite, dossier acquéreur, compromis, commission enregistrée. Vous gardez l’historique dans Affaires &amp; Commissions.</p>
+          </li>
+        </ol>
+        <p class="hx-foot">Complète Hektor, Apimo ou votre CRM principal : Veliora est dédié à la <strong>prospection mandat</strong>, pas à la gestion locative complète.</p>
+      </div>
+    </section>
+
+    <!-- Produit -->
+    <section class="hx-section v-reveal" id="produit" aria-labelledby="produit-title" style="padding-top:0">
+      <div class="hx-wrap">
+        <div class="hx-head" id="agences">
+          <p class="hx-kicker">Tout est dans l’abonnement</p>
+          <h2 id="produit-title">Un outil complet, <span class="hx-accent">centré sur le mandat.</span></h2>
+          <p>Conçu pour les directeurs et négociateurs qui cherchent des mandats : veille portails, CRM mandats et briefing du matin dans un seul espace. Le livrable est une liste priorisée à consulter dans l’application.</p>
+        </div>
+        <div class="hx-bento">
+          <article class="hx-card hx-card--wide hx-card--dark">
+            <span class="hx-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.5"/></svg></span>
+            <h3>Veille portails</h3>
+            <p>Vos sites de recherche par agence, mise à jour manuelle ou automatique (~5 min), détection des annonces et enrichissement des fiches.</p>
+            <div class="hx-mini" aria-hidden="true">
+              <div class="hx-mini-row"><span>Leboncoin · votre recherche</span><b class="hx-up">+ nouvelles annonces</b></div>
+              <div class="hx-mini-row"><span>PAP · votre recherche</span><b class="hx-up">prix mis à jour</b></div>
+              <div class="hx-mini-row"><span>SeLoger · votre recherche</span><b>à jour</b></div>
+            </div>
+          </article>
+          <article class="hx-card hx-card--wide hx-card--tint">
+            <span class="hx-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-6"/></svg></span>
+            <h3>Score Mandat™</h3>
+            <p>Score de 0 à 100 par règles métier transparentes : particulier, ancienneté, baisse de prix, DVF (annonces en vente), téléphone… Chaque point est affiché.</p>
+            <div class="hx-mini" aria-hidden="true">
+              <div class="hx-mini-row"><span>Vendeur particulier</span><b>pris en compte</b></div>
+              <div class="hx-bar"><i style="width:87%"></i></div>
+            </div>
+          </article>
+          <article class="hx-card">
+            <span class="hx-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg></span>
+            <h3>CRM mandats</h3>
+            <p>Pipeline : à contacter → contacté → RDV → mandat. Fiches vendeurs, modèles de mandats vente/location, export CSV, collaborateurs sur le compte agence.</p>
+          </article>
+          <article class="hx-card">
+            <span class="hx-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg></span>
+            <h3>Synthèse &amp; scripts</h3>
+            <p>Paragraphes rédigés à partir des signaux de l’annonce (particulier, ancienneté, baisse, DVF…). Scripts d’appel adaptés au profil du vendeur.</p>
+          </article>
+          <article class="hx-card">
+            <span class="hx-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></span>
+            <h3>Comparatif DVF</h3>
+            <p>Prix/m² comparé aux ventes DVF récentes de la commune (<a href="https://app.dvf.etalab.gouv.fr/" target="_blank" rel="noopener">données Etalab</a>) — <strong>vente uniquement</strong>, hors Alsace-Moselle et Mayotte.</p>
+          </article>
+          <article class="hx-card hx-card--wide">
+            <span class="hx-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+            <h3>Import par URL</h3>
+            <p>Collez l’URL d’une annonce : fiche, score et synthèse d’appel sans attendre le prochain passage de veille.</p>
+          </article>
+          <article class="hx-card hx-card--wide">
+            <span class="hx-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.5a5 5 0 0 1 5 5"/></svg></span>
+            <h3>Pour toute l’équipe</h3>
+            <p>Équipes de 2 à 30 collaborateurs sur un même compte, territoire par ville, et <strong>publication de vos mandats</strong> sur le catalogue public depuis le CRM.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Score Mandat -->
+    <section class="hx-section hx-dark v-reveal" id="score-mandat" aria-labelledby="score-title">
+      <div class="hx-wrap hx-score-grid">
+        <div class="hx-gauge" style="--p:87" role="img" aria-label="Exemple de Score Mandat : 87 sur 100">
+          <div class="hx-gauge-in" aria-hidden="true">
+            <div class="hx-gauge-num">87</div>
+            <div class="hx-gauge-cap">Score Mandat™ · exemple</div>
+          </div>
+        </div>
+        <div>
+          <div class="hx-head" style="margin-bottom:1.75rem">
+            <p class="hx-kicker">Score Mandat™</p>
+            <h2 id="score-title">Un score lisible en trois secondes.</h2>
+            <p>Chaque vendeur reçoit une note et des raisons affichées : sans agence, jours en ligne, baisse de prix, position DVF (si vente)… Plus une recommandation d’appel.</p>
+          </div>
+          <ul class="hx-reasons">
+            <li><span>Vendeur particulier</span><b>Sans agence</b></li>
+            <li><span>Ancienneté de l’annonce</span><b>53 jours en ligne</b></li>
+            <li><span>Évolution du prix</span><b>Baissé de 9 %</b></li>
+            <li><span>Position par rapport au marché</span><b>Sous le DVF</b></li>
           </ul>
-          <p class="v-band-note">La synthèse d’appel reformule ces éléments en phrases pour préparer votre contact.</p>
+          <p class="hx-dark-note">La synthèse d’appel reformule ces éléments en phrases pour préparer votre contact. Chaque critère reste visible dans le CRM.</p>
         </div>
       </div>
     </section>
 
     <!-- Avant / après -->
-    <section class="v-section v-compare v-reveal">
-      <div class="v-section-head">
-        <h2>Avant / après une matinée type</h2>
-        <p class="sub">Même équipe, autre organisation du temps commercial.</p>
-      </div>
-      <div class="v-before-after-grid">
-        <div class="v-ba-col before">
-          <h3>Sans Veliora</h3>
-          <ul class="v-check-list negative">
-            <li>2 à 4 h de veille manuelle sur les portails</li>
-            <li>Aucun ordre d’appel clair</li>
-            <li>Arguments prix au feeling</li>
-          </ul>
+    <section class="hx-section v-reveal" aria-labelledby="compare-title">
+      <div class="hx-wrap">
+        <div class="hx-head hx-head--center">
+          <p class="hx-kicker">Une matinée type</p>
+          <h2 id="compare-title">Même équipe, <span class="hx-accent">autre organisation du temps.</span></h2>
         </div>
-        <div class="v-ba-col after">
-          <h3>Avec Veliora</h3>
-          <ul class="v-check-list">
-            <li>Briefing radar à l’ouverture du CRM</li>
-            <li>Scores et raisons par vendeur</li>
-            <li>Scripts et suivi pipeline intégrés</li>
-          </ul>
+        <div class="hx-compare">
+          <div class="hx-compare-col">
+            <h3>Sans Veliora</h3>
+            <ul class="hx-list hx-list--minus">
+              <li>2 à 4 h de veille manuelle sur les portails</li>
+              <li>Aucun ordre d’appel clair</li>
+              <li>Arguments prix au feeling</li>
+            </ul>
+          </div>
+          <div class="hx-compare-col is-after">
+            <h3>Avec Veliora</h3>
+            <ul class="hx-list">
+              <li><strong>Briefing radar</strong> à l’ouverture du CRM</li>
+              <li><strong>Scores et raisons</strong> par vendeur</li>
+              <li><strong>Scripts et suivi pipeline</strong> intégrés</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Mise en route -->
-    <section class="v-section v-steps-block v-reveal" id="comment">
-      <div class="v-section-head">
-        <span class="v-label">Mise en route</span>
-        <h2>En ligne en 10 minutes</h2>
-        <p class="sub">Créez le compte, collez vos URLs de portails, lancez une veille — le Briefing se remplit.</p>
-      </div>
-      <ol class="v-steps">
-        <li class="v-reveal">
-          <span class="v-step-num">1</span>
-          <div>
-            <h3>Compte agence + portails</h3>
-            <p>Collaborateurs illimités, ville cible, pages Leboncoin / PAP / SeLoger à suivre.</p>
-          </div>
-        </li>
-        <li class="v-reveal">
-          <span class="v-step-num">2</span>
-          <div>
-            <h3>Première veille</h3>
-            <p>Les prospects arrivent avec score, DVF et synthèse — prêts à appeler.</p>
-          </div>
-        </li>
-        <li class="v-reveal">
-          <span class="v-step-num">3</span>
-          <div>
-            <h3>Premier mandat</h3>
-            <p>Pipeline Affaires : mandat, publication, rapprochement client, jusqu’à la vente.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ROI -->
-    <section class="v-roi v-reveal">
-      <div class="v-roi-inner">
-        <div class="v-roi-text">
-          <h2>Un mandat rentabilise l’abonnement</h2>
-          <p>Commission moyenne d’un mandat exclusif ≈ 3 000 €. À <strong><span id="home-price-ht">500</span> € HT/mois</strong>, un mandat supplémentaire suffit.</p>
-          <p class="v-roi-link"><a href="/offre">Détail de l’offre, limites et inclus →</a></p>
+    <!-- Rentabilité -->
+    <section class="hx-section v-reveal" id="rentabilite" aria-labelledby="roi-title" style="padding-top:0">
+      <div class="hx-wrap">
+        <div class="hx-head">
+          <p class="hx-kicker">Rentabilité</p>
+          <h2 id="roi-title">Un mandat <span class="hx-accent">rentabilise l’abonnement.</span></h2>
+          <p>Faites le calcul avec vos propres chiffres. Estimation indicative, hors charges de l’agence : Veliora ne garantit pas un mandat, il vous aide à viser les bonnes cibles.</p>
         </div>
-        <div class="v-roi-math">
-          <div class="v-roi-row"><span>1 mandat / mois</span><strong>+2 500 € net*</strong></div>
-          <div class="v-roi-row"><span>2 mandats / mois</span><strong>+5 500 € net*</strong></div>
-          <p class="v-roi-foot">*Après abonnement, estimation indicative</p>
+        <div class="hx-roi">
+          <div class="hx-roi-form">
+            <div class="hx-field">
+              <label for="roi-mandats">Mandats supplémentaires par mois <output id="roi-mandats-out" for="roi-mandats">1</output></label>
+              <input type="range" id="roi-mandats" min="0" max="6" step="1" value="1">
+            </div>
+            <div class="hx-field">
+              <label for="roi-commission">Commission moyenne par mandat <output id="roi-commission-out" for="roi-commission">3 000 €</output></label>
+              <input type="range" id="roi-commission" min="1000" max="12000" step="250" value="3000">
+            </div>
+            <p class="hx-small">Déplacez les curseurs : le résultat se met à jour immédiatement.</p>
+          </div>
+          <div class="hx-roi-out" aria-live="polite">
+            <div class="hx-roi-line"><span>Commissions supplémentaires</span><b id="roi-gross">3 000 €</b></div>
+            <div class="hx-roi-line"><span>Abonnement Veliora (HT)</span><b>− <span id="home-price-ht">500</span> €</b></div>
+            <div class="hx-roi-total">
+              <span>Gain net estimé par mois*</span>
+              <strong id="roi-net">+2 500 €</strong>
+            </div>
+            <p class="hx-small">*Après abonnement, estimation indicative.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Tarif -->
-    <section class="v-pricing v-reveal" id="tarifs">
-      <div class="v-pricing-card">
-        <span class="v-price-badge">Tout inclus</span>
-        <h2><span id="home-price-ht-2">500</span> € HT <span class="v-price-period">/ mois</span></h2>
-        <p class="v-price-ttc-home">Soit <strong><span id="home-price-ttc">600</span> € TTC</strong> · voir le détail complet <a href="/#offre-500">ci-dessus</a></p>
-        <ul class="v-price-list">
-          <li>Veille + Briefing + Prospects</li>
-          <li>Affaires (mandat → vente)</li>
-          <li>Clients, DVF, scripts, catalogue</li>
-          <li>1 mandat = abonnement rentabilisé</li>
-        </ul>
-        <div class="v-price-actions">
-          <a href="/crm/auth?tab=register" class="v-btn v-btn-primary v-btn-lg">Créer mon espace</a>
-          <a href="/offre" class="v-btn v-btn-secondary v-btn-lg">Page offre complète</a>
+    <section class="hx-section v-reveal" id="tarifs" aria-labelledby="offer-500-title" style="padding-top:0">
+      <div class="hx-wrap" id="offre-500">
+        <div class="hx-head hx-head--center">
+          <p class="hx-kicker">Tarif unique</p>
+          <h2 id="offer-500-title">Un seul prix. <span class="hx-accent">Tout est inclus.</span></h2>
         </div>
-        <p class="v-price-alt"><a href="/crm/auth">Déjà client ? Connexion</a></p>
-      </div>
-    </section>
-
-    <!-- Équipe -->
-    <section class="v-section v-team v-reveal">
-      <div class="v-section-head">
-        <h2>Qui utilise Veliora ?</h2>
-      </div>
-      <div class="v-audience">
-        <article class="v-audience-item">
-          <img src="/vitrine/assets/img/agency-office.jpg" alt="" width="400" height="280" loading="lazy" decoding="async">
-          <h3>Directeurs</h3>
-          <p>Priorités visibles, ROI par mandat, pilotage de l’équipe.</p>
-        </article>
-        <article class="v-audience-item">
-          <img src="/vitrine/assets/img/apartment-interior.jpg" alt="" width="400" height="280" loading="lazy" decoding="async">
-          <h3>Négociateurs</h3>
-          <p>Qui appeler, pourquoi, quoi dire — avant le concurrent.</p>
-        </article>
-        <article class="v-audience-item">
-          <img src="/vitrine/assets/img/mandate-keys.jpg" alt="" width="400" height="280" loading="lazy" decoding="async">
-          <h3>Prospection</h3>
-          <p>Moins de temps sur les portails, plus d’appels qui comptent.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- CTA estimation vendeur → LP /estimation -->
-    <section class="v-est-promo v-reveal" id="estimateur" aria-labelledby="estimateur-title">
-      <div class="v-est-promo-wrap">
-        <article class="v-est-promo-card">
-          <div class="v-est-promo-visual" aria-hidden="true">
-            <img src="/vitrine/assets/img/apartment-interior.jpg" alt="" width="560" height="400" loading="lazy" decoding="async">
-            <span class="v-est-promo-badge">Gratuit · 2 min</span>
-          </div>
-          <div class="v-est-promo-body">
-            <span class="v-label">Propriétaires</span>
-            <h2 id="estimateur-title">Estimez la valeur de votre bien</h2>
-            <p class="v-est-promo-lead">Fourchette indicative basée sur les <strong>ventes réelles</strong> (DVF) de votre commune. Sans engagement — votre demande est visible par les agences de votre secteur.</p>
-            <ul class="v-est-promo-points">
-              <li><span class="v-est-promo-check" aria-hidden="true"></span>Données officielles Etalab</li>
-              <li><span class="v-est-promo-check" aria-hidden="true"></span>100 % gratuit &amp; confidentiel</li>
-              <li><span class="v-est-promo-check" aria-hidden="true"></span>Résultat immédiat en ligne</li>
-            </ul>
-            <div class="v-est-promo-actions">
-              <a href="/estimation" class="v-btn v-btn-primary v-btn-lg">Lancer mon estimation</a>
-              <span class="v-est-promo-meta">Formulaire guidé · sliders · DPE &amp; atouts</span>
+        <div class="hx-price">
+          <div class="hx-price-main">
+            <span class="hx-pill">Par agence</span>
+            <p class="hx-price-num"><span id="home-price-ht-block">500</span> € <small>HT / mois</small></p>
+            <p>Soit <strong><span id="home-price-ttc-block">600</span> € TTC</strong> (TVA 20 %) · <strong>collaborateurs illimités</strong> · données isolées par agence.</p>
+            <p>Vous payez pour <strong>gagner 2 à 4 h de veille par jour</strong> et concentrer vos appels sur les vendeurs où un mandat est plausible.</p>
+            <div class="hx-actions">
+              <a href="/crm/auth?tab=register" class="v-btn v-btn-accent v-btn-lg">Démarrer — configuration guidée</a>
+              <a href="/offre" class="v-btn v-btn-secondary v-btn-lg">Page offre complète</a>
+              <a href="/crm/auth" class="hx-link">Déjà client ? Connexion</a>
             </div>
           </div>
-        </article>
+          <div class="hx-price-list">
+            <h3>Compris dans l’abonnement</h3>
+            <ul class="hx-list">
+              <li><strong>Veille multi-portails</strong> — manuelle ou automatique (~5 min), jusqu’à 25 URLs de recherche</li>
+              <li><strong>Briefing &amp; Score Mandat™</strong> — priorisation quotidienne, critères visibles</li>
+              <li><strong>CRM Prospects, Pipeline, Affaires</strong> — une carte = une action</li>
+              <li><strong>Scripts &amp; synthèse d’appel</strong> — angles selon l’annonce</li>
+              <li><strong>Comparatif DVF</strong> — prix vs ventes réelles (annonces en vente)</li>
+              <li><strong>Mandats vente &amp; location</strong> — modèles, validation, envoi email</li>
+              <li><strong>Clients acquéreurs / locataires</strong> — import CSV, rapprochement par bien</li>
+              <li><strong>Catalogue public</strong> — publiez vos mandats depuis le CRM</li>
+              <li><strong>Estimateur vendeur</strong> — les propriétaires de votre secteur remontent dans votre radar</li>
+              <li><strong>Import par URL</strong> — analyse immédiate d’une annonce</li>
+              <li><strong>Support</strong> — aide à configurer votre premier secteur</li>
+            </ul>
+            <p class="hx-honest">Transparence : Veliora ne garantit pas un mandat — il vous aide à <strong>viser les bonnes cibles</strong>. Accès portails parfois limités (ex. Leboncoin) ; DVF hors Alsace-Moselle / Mayotte.</p>
+            <p><a href="/offre">Comparer en détail, limites et FAQ tarif →</a></p>
+          </div>
+        </div>
+        <span hidden><span id="home-price-ht-2">500</span><span id="home-price-ttc">600</span></span>
       </div>
     </section>
 
-    <!-- Support -->
-    <section class="v-section v-support-block v-reveal" id="support">
-      <div class="v-support-grid">
-        <div class="v-support-copy">
-          <span class="v-label">Support</span>
-          <h2>On configure votre premier secteur avec vous</h2>
+    <!-- Propriétaires + support -->
+    <section class="hx-section v-reveal" id="proprietaires" aria-labelledby="estimateur-title" style="padding-top:0">
+      <div class="hx-wrap hx-duo">
+        <article class="hx-panel hx-panel--photo" id="estimateur">
+          <img src="/vitrine/assets/img/apartment-interior.jpg" alt="" width="800" height="600" loading="lazy" decoding="async">
+          <p class="hx-kicker">Propriétaires vendeurs</p>
+          <h2 id="estimateur-title">Vous vendez votre bien ? Estimez sa valeur gratuitement.</h2>
+          <p>Fourchette indicative basée sur les <strong>ventes réelles</strong> (DVF) de votre commune. Sans compte, sans paiement — votre demande est visible par les agences de votre secteur.</p>
+          <a href="/estimation" class="v-btn v-btn-accent v-btn-lg">Lancer mon estimation <span class="hx-arrow" aria-hidden="true">→</span></a>
+          <p class="hx-small">La publication d’annonces est réservée aux agences abonnées, via le CRM.</p>
+        </article>
+        <article class="hx-panel hx-panel--tint" id="support">
+          <p class="hx-kicker">Support</p>
+          <h3>On configure votre premier secteur avec vous.</h3>
           <p>Réponse visée sous <strong id="sla-hours">24</strong> h ouvrées · <a id="support-email-link" href="mailto:support@veliora.fr">support@veliora.fr</a></p>
-        </div>
-        <div class="v-demo-card">
-          <h3>Démo 20 minutes</h3>
-          <p>Pas encore abonné ? On parcourt votre marché et vos portails ensemble.</p>
+          <p>Pas encore abonné ? Une démo de 20 minutes pour parcourir votre marché et vos portails ensemble.</p>
           <a href="mailto:support@veliora.fr" id="demo-cta" class="v-btn v-btn-primary">Réserver une démo</a>
-        </div>
+        </article>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section class="v-section v-faq v-reveal" id="faq">
-      <div class="v-section-head">
-        <h2>Questions fréquentes</h2>
-      </div>
-      <div class="v-faq-grid">
-        <details open>
-          <summary>Concrètement, que se passe-t-il pour 500 € / mois ?</summary>
-          <p>Vous obtenez la <strong>veille</strong> sur vos portails, le <strong>Briefing</strong> (qui appeler), le <strong>CRM</strong> (prospects → mandat → vente), le <strong>rapprochement acquéreurs</strong>, les <strong>scripts</strong>, le <strong>DVF</strong> et la <strong>publication catalogue</strong>. Collaborateurs illimités, un seul prix. Détail : <a href="/#offre-500">liste complète</a> ou <a href="/offre">page offre</a>.</p>
-        </details>
-        <details>
-          <summary>Veliora remplace mon CRM actuel ?</summary>
-          <p>Non pour la gestion globale du parc. Veliora est un <strong>CRM mandats</strong> orienté prospection : pipeline vendeurs, scoring, mandats, scripts. Gardez Hektor, Apimo ou équivalent pour le reste.</p>
-        </details>
-        <details>
-          <summary>Comment fonctionne la veille sur les portails ?</summary>
-          <p>Veliora consulte les pages de recherche que vous configurez, détecte les nouvelles annonces, enrichit les fiches (contacts, prix, DVF si vente) et alimente votre briefing du matin. Lancez une mise à jour manuelle, laissez la veille automatique tourner, ou analysez une annonce par son lien.</p>
-        </details>
-        <details>
-          <summary>Le score et la synthèse d’appel, c’est quoi ?</summary>
-          <p>Le <strong>Score Mandat™</strong> = règles métier affichées (particulier, baisse, DVF sur vente…). La <strong>synthèse d’appel</strong> = paragraphes générés à partir de ces signaux (pas un modèle externe type ChatGPT). Chaque critère du score reste visible dans le CRM.</p>
-        </details>
-        <details>
-          <summary>Données partagées entre agences ?</summary>
-          <p>Non. Chaque agence a son espace isolé : portails, prospects, historique de veille et utilisateurs.</p>
-        </details>
-        <details>
-          <summary>Tarif HT ou TTC ?</summary>
-          <p><strong><span id="trial-price-ht">500</span> € HT / mois</strong> par agence. TVA selon votre statut.<span id="trial-line"></span> <a href="/offre">Voir l’offre →</a></p>
-        </details>
-        <details>
-          <summary>Je suis propriétaire : puis-je publier une annonce ?</summary>
-          <p>Non. Les particuliers utilisent uniquement l’<a href="/estimation">estimation gratuite</a>. La publication sur le catalogue Veliora est réservée aux <strong>agences connectées</strong> (menu CRM → Portail annonces).</p>
-        </details>
-        <details>
-          <summary>Comment contacter une agence pour vendre ?</summary>
-          <p>Après votre estimation, les agences de votre ville qui utilisent Veliora peuvent consulter votre demande. Vous pouvez aussi consulter le <a href="/annonces">catalogue des annonces publiées par les agences</a>.</p>
-        </details>
+    <section class="hx-section v-reveal" id="faq" aria-labelledby="faq-title" style="padding-top:0">
+      <div class="hx-wrap">
+        <div class="hx-head hx-head--center">
+          <p class="hx-kicker">FAQ</p>
+          <h2 id="faq-title">Questions fréquentes</h2>
+        </div>
+        <div class="hx-faq">
+          <details open>
+            <summary>Concrètement, que se passe-t-il pour 500 € / mois ?</summary>
+            <p>Vous obtenez la <strong>veille</strong> sur vos portails, le <strong>Briefing</strong> (qui appeler), le <strong>CRM</strong> (prospects → mandat → vente), le <strong>rapprochement acquéreurs</strong>, les <strong>scripts</strong>, le <strong>DVF</strong> et la <strong>publication catalogue</strong>. Collaborateurs illimités, un seul prix. Détail : <a href="/#offre-500">liste complète</a> ou <a href="/offre">page offre</a>.</p>
+          </details>
+          <details>
+            <summary>Veliora remplace mon CRM actuel ?</summary>
+            <p>Non pour la gestion globale du parc. Veliora est un <strong>CRM mandats</strong> orienté prospection : pipeline vendeurs, scoring, mandats, scripts. Gardez Hektor, Apimo ou équivalent pour le reste.</p>
+          </details>
+          <details>
+            <summary>Comment fonctionne la veille sur les portails ?</summary>
+            <p>Veliora consulte les pages de recherche que vous configurez, détecte les nouvelles annonces, enrichit les fiches (contacts, prix, DVF si vente) et alimente votre briefing du matin. Lancez une mise à jour manuelle, laissez la veille automatique tourner, ou analysez une annonce par son lien.</p>
+          </details>
+          <details>
+            <summary>Le score et la synthèse d’appel, c’est quoi ?</summary>
+            <p>Le <strong>Score Mandat™</strong> = règles métier affichées (particulier, baisse, DVF sur vente…). La <strong>synthèse d’appel</strong> = paragraphes générés à partir de ces signaux (pas un modèle externe type ChatGPT). Chaque critère du score reste visible dans le CRM.</p>
+          </details>
+          <details>
+            <summary>Données partagées entre agences ?</summary>
+            <p>Non. Chaque agence a son espace isolé : portails, prospects, historique de veille et utilisateurs.</p>
+          </details>
+          <details>
+            <summary>Tarif HT ou TTC ?</summary>
+            <p><strong><span id="trial-price-ht">500</span> € HT / mois</strong> par agence. TVA selon votre statut.<span id="trial-line"></span> <a href="/offre">Voir l’offre →</a></p>
+          </details>
+          <details>
+            <summary>Je suis propriétaire : puis-je publier une annonce ?</summary>
+            <p>Non. Les particuliers utilisent uniquement l’<a href="/estimation">estimation gratuite</a>. La publication sur le catalogue Veliora est réservée aux <strong>agences connectées</strong> (menu CRM → Portail annonces).</p>
+          </details>
+          <details>
+            <summary>Comment contacter une agence pour vendre ?</summary>
+            <p>Après votre estimation, les agences de votre ville qui utilisent Veliora peuvent consulter votre demande. Vous pouvez aussi consulter le <a href="/annonces">catalogue des annonces publiées par les agences</a>.</p>
+          </details>
+        </div>
       </div>
     </section>
 
     <!-- CTA -->
-    <section class="v-cta-final v-reveal">
-      <div class="v-cta-inner">
-        <h2>Testez Veliora sur votre secteur</h2>
-        <p>Configurez vos portails, lancez une veille — votre radar et briefing se remplissent dans le CRM.</p>
-        <div class="v-hero-actions">
-          <a href="/crm/auth?tab=register" class="v-btn v-btn-primary v-btn-lg">Créer mon espace agence</a>
-          <a href="/crm" class="v-btn v-btn-secondary">Ouvrir l’application</a>
+    <section class="hx-cta v-reveal" id="comment">
+      <div class="hx-wrap">
+        <h2>Testez Veliora <span class="hx-accent">sur votre secteur.</span></h2>
+        <p>En ligne en 10 minutes : créez le compte, collez vos URLs de portails, lancez une veille — votre Briefing se remplit dans le CRM.</p>
+        <div class="hx-actions">
+          <a href="/crm/auth?tab=register" class="v-btn v-btn-primary v-btn-lg">Créer mon espace agence <span class="hx-arrow" aria-hidden="true">→</span></a>
+          <a href="/crm" class="v-btn v-btn-secondary v-btn-lg">Ouvrir l’application</a>
         </div>
       </div>
     </section>
@@ -615,8 +563,8 @@
       </div>
       <div>
         <strong>Produit</strong>
-        <a href="#agences">Agences</a>
         <a href="#produit">Fonctionnalités</a>
+        <a href="#fonctionnement">Comment ça marche</a>
         <a href="/offre">Tarifs</a>
         <a href="/estimation">Estimation vendeur</a>
         <a href="/annonces">Catalogue agences</a>
@@ -638,39 +586,7 @@
   </footer>
 
   <script src="/vitrine/assets/js/vitrine-nav.js?v=1" defer></script>
-  <script src="/vitrine/assets/js/vitrine.js?v=40" defer></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then((regs) => {
-        regs.forEach((r) => r.unregister());
-      });
-    }
-    (function syncPriceIds() {
-      const ht = document.getElementById("home-hero-price-ht") || document.getElementById("home-price-ht");
-      if (!ht) return;
-      const sync = () => {
-        const v = ht.textContent;
-        ["home-price-ht-2", "home-price-ht-block", "home-price-ht", "trial-price-ht"].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = v;
-        });
-      };
-      sync();
-      const obs = new MutationObserver(sync);
-      obs.observe(ht, { childList: true, characterData: true, subtree: true });
-      const ttcSrc = document.getElementById("home-price-ttc");
-      if (ttcSrc) {
-        const syncTtc = () => {
-          const v = ttcSrc.textContent;
-          ["home-price-ttc-block"].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = v;
-          });
-        };
-        syncTtc();
-        new MutationObserver(syncTtc).observe(ttcSrc, { childList: true, characterData: true, subtree: true });
-      }
-    })();
-  </script>
+  <script src="/vitrine/assets/js/vitrine.js?v=41" defer></script>
+  <script src="/vitrine/assets/js/home.js?v=1" defer></script>
 </body>
 </html>

@@ -40,6 +40,52 @@ def _stripe():
     return stripe
 
 
+def _plain(obj: Any) -> Any:
+    """Convertit un objet Stripe en dict Python standard.
+
+    Depuis stripe-python 13+, ``StripeObject`` n'hérite plus de ``dict`` :
+    ``obj.get(...)`` et ``dict(obj.metadata)`` lèvent une exception. On travaille
+    donc toujours sur des dicts simples, quelle que soit la version du SDK.
+    """
+    if obj is None or isinstance(obj, (str, int, float, bool)):
+        return obj
+    if isinstance(obj, dict) and type(obj) is dict:
+        return {k: _plain(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_plain(v) for v in obj]
+    for meth in ("to_dict", "to_dict_recursive"):
+        fn = getattr(obj, meth, None)
+        if callable(fn):
+            try:
+                return _plain(fn())
+            except Exception:  # noqa: BLE001
+                continue
+    if isinstance(obj, dict):
+        return {k: _plain(v) for k, v in obj.items()}
+    return obj
+
+
+def _subscription_period_end(sub: dict) -> int | None:
+    """Fin de période : champ racine (anciennes API) ou sur les items (API 2025+)."""
+    end = sub.get("current_period_end")
+    if end:
+        return int(end)
+    items = ((sub.get("items") or {}).get("data")) or []
+    ends = [int(it["current_period_end"]) for it in items if it.get("current_period_end")]
+    return max(ends) if ends else None
+
+
+def _invoice_subscription_id(invoice: dict) -> str | None:
+    """ID d'abonnement d'une facture : champ racine (anciennes API) ou ``parent`` (API 2025+)."""
+    sub = invoice.get("subscription")
+    if not sub:
+        parent = invoice.get("parent") or {}
+        sub = (parent.get("subscription_details") or {}).get("subscription")
+    if isinstance(sub, dict):
+        sub = sub.get("id")
+    return sub or None
+
+
 def _ts_iso(unix_ts: int | None) -> str | None:
     if not unix_ts:
         return None
@@ -98,6 +144,8 @@ def create_checkout_session(agency_id: str, *, customer_email: str | None = None
 
     if agency.get("stripe_customer_id"):
         params["customer"] = agency["stripe_customer_id"]
+        # Requis par Stripe quand tax_id_collection est actif sur un client existant.
+        params["customer_update"] = {"name": "auto", "address": "auto"}
     elif email:
         params["customer_email"] = email
 
@@ -121,27 +169,14 @@ def create_portal_session(agency_id: str) -> dict:
 
 def sync_subscription_from_stripe(subscription: dict | Any) -> None:
     """Met à jour l'agence depuis un objet Subscription Stripe."""
-    sub_id = subscription.get("id") if isinstance(subscription, dict) else subscription.id
-    customer_id = (
-        subscription.get("customer")
-        if isinstance(subscription, dict)
-        else subscription.customer
-    )
-    status = (
-        subscription.get("status")
-        if isinstance(subscription, dict)
-        else subscription.status
-    )
-    period_end = (
-        subscription.get("current_period_end")
-        if isinstance(subscription, dict)
-        else subscription.current_period_end
-    )
-    metadata = (
-        subscription.get("metadata") or {}
-        if isinstance(subscription, dict)
-        else dict(subscription.metadata or {})
-    )
+    subscription = _plain(subscription) or {}
+    sub_id = subscription.get("id")
+    customer_id = subscription.get("customer")
+    if isinstance(customer_id, dict):
+        customer_id = customer_id.get("id")
+    status = subscription.get("status")
+    period_end = _subscription_period_end(subscription)
+    metadata = subscription.get("metadata") or {}
 
     agency_id = metadata.get("agency_id")
     agency = None
@@ -172,12 +207,23 @@ def sync_subscription_from_stripe(subscription: dict | Any) -> None:
 
 
 def handle_checkout_completed(session: dict | Any, *, send_emails: bool = False) -> None:
+    session = _plain(session) or {}
     agency_id = (
         session.get("client_reference_id")
         or (session.get("metadata") or {}).get("agency_id")
     )
     customer_id = session.get("customer")
-    subscription_id = session.get("subscription")
+    if isinstance(customer_id, dict):
+        customer_id = customer_id.get("id")
+    subscription = session.get("subscription")
+    subscription_id = subscription.get("id") if isinstance(subscription, dict) else subscription
+
+    # Webhook + retour navigateur traitent tous deux la même session : on n'envoie
+    # les e-mails de bienvenue qu'au premier passage (agence pas encore active).
+    previous = get_agency_billing(agency_id) if agency_id else None
+    was_active = (
+        (previous or {}).get("subscription_status") or ""
+    ).lower() in ("active", "trialing") and bool((previous or {}).get("stripe_subscription_id"))
 
     if agency_id and customer_id:
         update_agency_billing(
@@ -187,12 +233,13 @@ def handle_checkout_completed(session: dict | Any, *, send_emails: bool = False)
             subscription_status="active",
         )
 
-    if subscription_id:
+    if isinstance(subscription, dict) and subscription.get("status"):
+        sync_subscription_from_stripe(subscription)
+    elif subscription_id:
         stripe = _stripe()
-        sub = stripe.Subscription.retrieve(subscription_id)
-        sync_subscription_from_stripe(sub)
+        sync_subscription_from_stripe(stripe.Subscription.retrieve(subscription_id))
 
-    if send_emails and agency_id:
+    if send_emails and agency_id and not was_active:
         agency = get_agency_billing(agency_id)
         if agency:
             from crm.billing.config import SUBSCRIPTION_AMOUNT_EUR
@@ -221,6 +268,7 @@ def handle_webhook(payload: bytes, signature: str | None) -> dict:
     except Exception as exc:
         raise ValueError(f"Signature webhook invalide : {exc}") from exc
 
+    event = _plain(event)
     etype = event["type"]
     data = event["data"]["object"]
 
@@ -232,13 +280,13 @@ def handle_webhook(payload: bytes, signature: str | None) -> dict:
         "customer.subscription.deleted",
     ):
         sync_subscription_from_stripe(data)
-    elif etype == "invoice.paid":
-        sub_id = data.get("subscription")
+    elif etype in ("invoice.paid", "invoice.payment_succeeded"):
+        sub_id = _invoice_subscription_id(data)
         if sub_id:
             sub = stripe.Subscription.retrieve(sub_id)
             sync_subscription_from_stripe(sub)
     elif etype == "invoice.payment_failed":
-        sub_id = data.get("subscription")
+        sub_id = _invoice_subscription_id(data)
         if sub_id:
             agency = find_agency_by_stripe_subscription(sub_id)
             if agency:
@@ -250,7 +298,9 @@ def handle_webhook(payload: bytes, signature: str | None) -> dict:
 def verify_checkout_session(session_id: str, agency_id: str) -> dict:
     """Vérifie une session Checkout après retour navigateur (secours si webhook retardé)."""
     stripe = _stripe()
-    session = stripe.checkout.Session.retrieve(session_id, expand=["subscription"])
+    session = _plain(
+        stripe.checkout.Session.retrieve(session_id, expand=["subscription"])
+    )
     ref = session.get("client_reference_id") or (session.get("metadata") or {}).get(
         "agency_id"
     )
@@ -258,12 +308,8 @@ def verify_checkout_session(session_id: str, agency_id: str) -> dict:
         raise ValueError("Cette session de paiement ne correspond pas à votre agence")
 
     if session.get("payment_status") == "paid" or session.get("status") == "complete":
+        # handle_checkout_completed synchronise aussi l'abonnement (déjà « expand »).
         handle_checkout_completed(session, send_emails=True)
-        sub = session.get("subscription")
-        if sub and not isinstance(sub, str):
-            sync_subscription_from_stripe(sub)
-        elif isinstance(sub, str) and sub:
-            sync_subscription_from_stripe(stripe.Subscription.retrieve(sub))
 
     agency = get_agency_billing(agency_id)
     return {
