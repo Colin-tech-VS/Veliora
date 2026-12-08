@@ -509,3 +509,4 @@ h1, h2, .header-title, .modal h2, .drawer h2 { letter-spacing: -0.015em; }
 .kf-link-mail { font-size: 0.8rem; overflow-wrap: anywhere; }
 .kf-muted { color: var(--brand-muted); font-style: italic; }
 .kf-m2 { margin-top: 0.15rem; font-size: 0.8rem; font-weight: 600; color: var(--brand-text-soft); white-space: nowrap; }
+.lead-card .kf-m2 { margin: 0.1rem 0 0.35rem; font-size: 0.86rem; white-space: normal; }

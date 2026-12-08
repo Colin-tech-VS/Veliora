@@ -6614,6 +6614,7 @@ function renderLeads() {
           <div class="property-meta">${escapeHtml(lead.mandate_score_reason || "")}</div>
           ${leadQuickFactsHtml(lead)}
           <div class="property-meta">${escapeHtml(lead.property_detail || lead.property)} · ${formatPrice(lead)} ${getTransactionBadge(lead)} ${renderDvfBadge(lead)}</div>
+          ${leadPriceM2Html(lead)}
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap">${getTypeBadge(lead)} ${getStatusBadge(lead.status)} ${txStageBadge(lead)} <span class="radar-priority-reco">${escapeHtml(mandateCallRecommendation(lead.mandate_score || 0))}</span></div>
         </div>
         <div class="lead-card-footer">
