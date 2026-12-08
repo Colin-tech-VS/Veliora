@@ -86,5 +86,5 @@
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 69 tests ; test_portal_inquiry demande pytest
+python -m unittest discover -s tests      # 64 tests ; test_portal_inquiry demande pytest
 ```
