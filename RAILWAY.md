@@ -273,6 +273,10 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 - Vérifié : captures 390 px et 1440 px, pas de débordement, pas d'erreur JS ; suite de tests OK.
 - **À décider par le client** : la bande des portails cite encore Leboncoin, PAP, SeLoger (inactifs sans
   proxies résidentiels). Non modifié.
+- **Bloc de veille en arrière-plan sur téléphone** : il passait sur la barre de navigation. Dans
+  `crm/assets/css/app-2026.css` (bloc `max-width: 900px`) : `.crawl-dock`, `.script-dock`, `.script-panel`
+  remontés à 92 px du bas ; le bloc devient une petite pastille (titre, étape, barre, croix — 230 × 62 px).
+  Mesuré à 390 px : 20 px d'écart avec la barre. `app-2026.css?v=5`, cache `veliora-crm-v18`.
 - **Consigne du client : ne rien pousser avant son accord** (un push redémarre l'appli et coupe la veille
   en cours ; elle repart seule au démarrage). Commit local uniquement.
 
