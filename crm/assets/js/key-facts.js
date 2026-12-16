@@ -86,6 +86,33 @@ function buildDrawerKeyFactsHtml(lead) {
     ? `<div class="kf-twins"><span class="kf-label">Même bien, autre annonce</span><ul>${twinRows}</ul><span class="kf-hint">Coordonnées publiées sur une autre annonce du même bien — à confirmer avant d’appeler.</span></div>`
     : "";
 
+  // Loyer estimé, rendement brut et tension locative (données publiques par commune).
+  const rent = kf.rental || null;
+  const pct = (n) => String(n).replace(".", ",");
+  let rentTiles = "";
+  if (rent) {
+    if (rent.rent_estimate) {
+      rentTiles += tile("Loyer estimé", `${kfNum(rent.rent_estimate)} €/mois`, `entre ${kfNum(rent.rent_low)} et ${kfNum(rent.rent_high)} € · charges comprises · ${pct(rent.rent_m2)} €/m²`);
+    }
+    if (rent.gross_yield_pct) {
+      rentTiles += tile("Rendement brut", `${pct(rent.gross_yield_pct)} %`, "loyer estimé sur un an ÷ prix affiché, avant charges et impôts");
+    }
+    if (rental && rent.rent_m2) {
+      const gapRent = rent.asked_vs_median_pct;
+      rentTiles += tile("Loyer médian de la commune", `${pct(rent.rent_m2)} €/m²`, gapRent == null ? "charges comprises" : `loyer demandé ${gapRent > 0 ? "+" : ""}${pct(gapRent)} % par rapport à la médiane`);
+    }
+    const t = rent.tension;
+    if (t && t.vacancy_pct != null) {
+      const bits = [];
+      if (t.label) bits.push(kfEsc(t.label) + (t.france_vacancy_pct ? ` (France métropolitaine ${pct(t.france_vacancy_pct)} %)` : ""));
+      if (t.renters_pct) bits.push(`${pct(t.renters_pct)} % de locataires`);
+      rentTiles += tile("Logements vacants", `${pct(t.vacancy_pct)} %`, bits.join(" · "));
+    }
+  }
+  const rentSource = rentTiles
+    ? `<p class="kf-hint kf-source">Loyers : Carte des loyers 2025 (ministère du Logement, ANIL), médiane de la commune pour un bien type : repère indicatif, souvent trop haut pour une grande surface. Vacance : INSEE, recensement${rent.tension && rent.tension.year ? " " + kfEsc(rent.tension.year) : ""}.</p>`
+    : "";
+
   return `
     <div class="drawer-section kf-block" id="drawer-key-facts">
       <div class="kf-head">
@@ -99,10 +126,11 @@ function buildDrawerKeyFactsHtml(lead) {
         ${tile("Valeur de marché calculée", kfEuro(kf.market_value), valueHint)}
         ${tile("Écart au marché", gap, gapHint, gapTone)}
         ${kf.negotiation_margin ? tile("Marge de négociation", kfEuro(kf.negotiation_margin), "surcoût par rapport au marché", "warn") : ""}
+        ${rentTiles}
         ${tile("Téléphone", phone, kf.phone ? kfEsc(kf.phone.kind) : "")}
         ${tile("E-mail", email)}
         <div class="kf-tile kf-wide"><span class="kf-label">Adresse</span><strong class="kf-value">${kfEsc(address)}</strong><span class="kf-hint kf-precision kf-precision-${kfEsc(kf.address_precision)}">${kfEsc(kf.address_precision_label)}</span></div>
       </div>
-      ${twinBlock}${missing}
+      ${rentSource}${twinBlock}${missing}
     </div>`;
 }

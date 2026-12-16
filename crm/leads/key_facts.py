@@ -182,7 +182,16 @@ def compute_key_facts(lead: dict) -> dict:
         else "aucun contact direct"
     )
 
+    rental_info = None
+    try:
+        from crm.rental import rental_facts
+
+        rental_info = rental_facts(lead)
+    except Exception:  # noqa: BLE001 — un indicateur absent ne bloque jamais la fiche
+        rental_info = None
+
     return {
+        "rental": rental_info,
         "surface": surface,
         "price": int(price) if price else None,
         "price_m2": price_m2,

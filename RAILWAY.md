@@ -401,9 +401,29 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   tension locative INSEE, géocodage IGN (données publiques). **Ne pas reprendre les annonces Fluximmo**
   (contrat : pas de redistribution, pénalité 10 000 €). StartRent n'a ni téléphone ni adresse des annonces.
 
+## Passage 19 — Loyer estimé, rendement brut, logements vacants (non poussé)
+
+- Idée reprise de StartRent, avec des données publiques uniquement. Nouveau module `crm/rental.py` :
+  « Carte des loyers » 2025 (ANIL, API tabular-api.data.gouv.fr, 4 segments : appartement 1-2 p., 3 p. et +,
+  tous, maison) et INSEE « dossier complet » (part de logements vacants, part de locataires ; référence =
+  France métropolitaine `METRO-1`, car la page « France entière » `FE-1` est vide).
+- La lecture d'une fiche ne fait **aucun appel réseau** : cache mémoire + table `commune_rental_stats`
+  (clé ville|code postal) ; la récupération part en arrière-plan (2 communes à la fois, nouvel essai après
+  6 h, rafraîchi après 30 jours). La valeur apparaît donc à la lecture suivante. `RENTAL_STATS=off` coupe tout.
+- `compute_key_facts` ajoute `key_facts.rental` ; fiche (`key-facts.js`) : tuiles « Loyer estimé » (avec
+  fourchette), « Rendement brut », « Logements vacants » + ligne de source. Annonce de location : loyer médian
+  de la commune et écart du loyer demandé, pas de rendement. Terrain/parking : pas de loyer.
+  L'assistant reçoit loyer, rendement et vacance (`crm/ai/context.py`).
+- Choix : pas d'étiquette « tendu / détendu » (Paris 11e sortait « détendu » avec 12 % de vacance) ; on
+  affiche le chiffre et la comparaison à la moyenne. Limite connue : le loyer au m² est celui d'un bien type,
+  donc trop haut pour une grande surface (dit sur la fiche).
+- Versions : `app-2026.css?v=9`, `key-facts.js?v=5`, cache SW `veliora-crm-v23`.
+- Tests : `tests/test_rental.py` (154 tests OK, à lancer avec `RENTAL_STATS=off`). Essai réel : Chaville
+  (22,97 €/m² appartement, 5,5 % de vacance), Saint-Étienne, Paris 11e, Guéret ; affichage vérifié dans le CRM local.
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 145 tests OK ; test_portal_inquiry ignoré sans pytest
+python -m unittest discover -s tests      # 154 tests OK ; test_portal_inquiry ignoré sans pytest
 ```

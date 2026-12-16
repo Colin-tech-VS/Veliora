@@ -536,6 +536,7 @@ h1, h2, .header-title, .modal h2, .drawer h2 { letter-spacing: -0.015em; }
 .kf-precision-exacte { color: #2f5f49; }
 .kf-precision-commune, .kf-precision-inconnue { color: #a3392d; }
 .kf-missing { margin: 0.7rem 0 0; font-size: 0.82rem; color: var(--brand-muted); }
+.kf-source { margin: 0.6rem 0 0; font-size: 0.76rem; line-height: 1.45; color: var(--brand-muted); }
 .kf-missing-ok { color: #2f5f49; }
 .kf-link { color: inherit; text-decoration: underline; text-decoration-color: rgba(22, 35, 46, 0.25); text-underline-offset: 3px; }
 .kf-link:hover { text-decoration-color: currentColor; }

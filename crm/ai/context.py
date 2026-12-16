@@ -129,6 +129,14 @@ def _lead_facts(lead: dict) -> list[str]:
             bits.append(f"marché {float(delta):+.0f} %")
     except (TypeError, ValueError):
         pass
+    rent = (lead.get("key_facts") or {}).get("rental") or {}
+    if rent.get("rent_estimate"):
+        bits.append(f"loyer estimé {_fmt_int(rent['rent_estimate'])} €/mois")
+    if rent.get("gross_yield_pct"):
+        bits.append(f"rendement brut {str(rent['gross_yield_pct']).replace('.', ',')} %")
+    vac = (rent.get("tension") or {}).get("vacancy_pct")
+    if vac is not None:
+        bits.append(f"{str(vac).replace('.', ',')} % de logements vacants dans la commune")
     return bits
 
 
