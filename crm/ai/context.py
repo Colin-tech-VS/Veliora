@@ -115,7 +115,7 @@ def _lead_facts(lead: dict) -> list[str]:
     if ppm2:
         bits.append(f"{_fmt_int(ppm2)} €/m²")
     seller = (lead.get("type") or lead.get("listing_type") or "").strip().lower()
-    agency = (lead.get("agency_name") or "").strip()
+    agency = (lead.get("agency") or lead.get("agency_name") or "").strip()
     if seller.startswith("partic"):
         bits.append("particulier")
     elif agency:

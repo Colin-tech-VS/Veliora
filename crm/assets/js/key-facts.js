@@ -66,6 +66,26 @@ function buildDrawerKeyFactsHtml(lead) {
     ? `<p class="kf-missing">À compléter : ${kfEsc(kf.missing.join(", "))}.</p>`
     : `<p class="kf-missing kf-missing-ok">Fiche complète.</p>`;
 
+  // Croisement interne : coordonnées publiées sur une autre annonce du même bien.
+  const twins = Array.isArray(lead._twins) ? lead._twins : [];
+  const twinRows = twins
+    .map((t) => {
+      const bits = [];
+      if (t.phone) bits.push(`<a class="kf-link" href="tel:${kfEsc(String(t.phone).replace(/[^+\d]/g, ""))}">${kfEsc(t.phone)}</a>`);
+      if (t.email) bits.push(`<a class="kf-link" href="mailto:${kfEsc(t.email)}">${kfEsc(t.email)}</a>`);
+      if (t.address) bits.push(kfEsc(t.address));
+      if (!bits.length) return "";
+      const where = [t.source, t.seller].filter(Boolean).map(kfEsc).join(" · ") || "autre annonce";
+      const safeUrl = /^https?:\/\//i.test(t.source_url || "") ? t.source_url : "";
+      const link = safeUrl ? ` · <a class="kf-link" href="${kfEsc(safeUrl)}" target="_blank" rel="noopener noreferrer">voir l’annonce</a>` : "";
+      return `<li><span class="kf-twin-main">${bits.join(" · ")}</span><span class="kf-hint">publié sur ${where}${link}</span></li>`;
+    })
+    .filter(Boolean)
+    .join("");
+  const twinBlock = twinRows
+    ? `<div class="kf-twins"><span class="kf-label">Même bien, autre annonce</span><ul>${twinRows}</ul><span class="kf-hint">Coordonnées publiées sur une autre annonce du même bien — à confirmer avant d’appeler.</span></div>`
+    : "";
+
   return `
     <div class="drawer-section kf-block" id="drawer-key-facts">
       <div class="kf-head">
@@ -83,6 +103,6 @@ function buildDrawerKeyFactsHtml(lead) {
         ${tile("E-mail", email)}
         <div class="kf-tile kf-wide"><span class="kf-label">Adresse</span><strong class="kf-value">${kfEsc(address)}</strong><span class="kf-hint kf-precision kf-precision-${kfEsc(kf.address_precision)}">${kfEsc(kf.address_precision_label)}</span></div>
       </div>
-      ${missing}
+      ${twinBlock}${missing}
     </div>`;
 }

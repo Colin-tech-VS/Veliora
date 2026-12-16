@@ -382,6 +382,85 @@ def _attach_estimates(leads: list[dict], agency_id: str) -> None:
         logger.warning("attach_estimates ignoré", exc_info=False)
 
 
+_ROOMS_TITLE_RE = re.compile(r"\b(?:[tf]\s?(\d)\b|(\d{1,2})\s*pi[eè]ces?)", re.IGNORECASE)
+
+
+def _rooms_hint(lead: dict) -> int | None:
+    """Nombre de pièces : champ dédié s'il existe, sinon lu dans le titre (« T3 », « 5 pièces »)."""
+    try:
+        if lead.get("rooms"):
+            return int(lead.get("rooms"))
+    except (TypeError, ValueError):
+        pass
+    title = str(lead.get("listing_title") or "")
+    if re.search(r"\bstudio\b", title, re.IGNORECASE):
+        return 1
+    m = _ROOMS_TITLE_RE.search(title)
+    if not m:
+        return None
+    return int(m.group(1) or m.group(2))
+
+
+def _twin_compatible(a: dict, b: dict) -> bool:
+    """Deux annonces rapprochées décrivent-elles vraiment le même bien ?
+
+    Garde supplémentaire avant de montrer le contact d'une annonce sur une autre :
+    même type de transaction, même nombre de pièces quand il est connu des deux côtés,
+    même commune. Dans le doute, on ne rapproche pas.
+    """
+    ta = (a.get("transaction_type") or "vente").lower()
+    tb = (b.get("transaction_type") or "vente").lower()
+    if ta != tb:
+        return False
+    ra, rb = _rooms_hint(a), _rooms_hint(b)
+    if ra and rb and ra != rb:
+        return False
+    pa, pb = (a.get("postcode") or "").strip(), (b.get("postcode") or "").strip()
+    if pa and pb and pa != pb:
+        return False
+    return True
+
+
+def _attach_twin_facts(group: list[dict]) -> None:
+    """Croisement interne : ce que les autres annonces du même bien ont publié.
+
+    Pour chaque fiche d'un groupe, liste les coordonnées (téléphone, e-mail, adresse
+    avec numéro de voie) publiées sur les AUTRES annonces du même bien. Rien n'est
+    recopié dans la fiche : l'information est montrée avec sa provenance, à confirmer.
+    """
+    for lead in group:
+        own_phone = re.sub(r"\D", "", str(lead.get("phone") or ""))
+        own_email = str(lead.get("email") or "").strip().lower()
+        own_sig = _address_signature(lead.get("address"))
+        twins: list[dict] = []
+        for other in group:
+            if other is lead or other.get("id") == lead.get("id"):
+                continue
+            if not _twin_compatible(lead, other):
+                continue
+            entry: dict = {}
+            phone = str(other.get("phone") or "").strip()
+            digits = re.sub(r"\D", "", phone)
+            if len(digits) >= 9 and digits != own_phone:
+                entry["phone"] = phone
+            email = str(other.get("email") or "").strip()
+            if "@" in email and email.lower() != own_email:
+                entry["email"] = email
+            if not own_sig and _address_signature(other.get("address")):
+                entry["address"] = str(other.get("address")).strip()
+            if not entry:
+                continue
+            entry["lead_id"] = other.get("id")
+            entry["source"] = other.get("source") or ""
+            entry["source_url"] = other.get("source_url") or ""
+            seller = str(other.get("agency") or other.get("agency_name") or "").strip()
+            if seller and seller != "—":
+                entry["seller"] = seller[:60]
+            twins.append(entry)
+        if twins:
+            lead["_twins"] = twins[:4]
+
+
 def _annotate_dedup(leads: list[dict]) -> list[dict]:
     """Annonce les doublons cross-portail SANS jamais masquer de lead.
 
@@ -460,6 +539,8 @@ def _annotate_dedup(leads: list[dict]) -> list[dict]:
             canonical = max(group, key=lambda l: l.get("mandate_score") or 0)
             canonical["_also_on"] = sorted(s for s in sources if s)
             canonical["_portal_count"] = len(group)
+        if len(group) > 1:
+            _attach_twin_facts(group)
 
     return sorted(leads, key=lambda l: l.get("created_at") or "", reverse=True)
 

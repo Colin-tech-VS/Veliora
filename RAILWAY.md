@@ -322,9 +322,28 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 - **À faire par le client dans Railway** : `AI_PROVIDER=ovh` et `AI_API_KEY=<jeton OVH>`. Tant que
   `AI_PROVIDER=groq` y est défini, l'assistant reste sur Groq.
 
+## Passage 15 — croisement interne des annonces d'un même bien (16/12, NON POUSSÉ)
+
+- Demande : croiser les données (y compris internes) pour trouver téléphone et adresse précise.
+- `crawler/storage.py` : `_attach_twin_facts` (appelé par `_annotate_dedup`) — pour chaque fiche, liste le
+  téléphone, l'e-mail et l'adresse avec numéro de voie **publiés sur une autre annonce du même bien**
+  (champ `_twins`, calculé à la lecture, rien n'est recopié en base). Gardes : même empreinte
+  (code postal + surface + prix), adresses non contradictoires, même type de transaction, même nombre de
+  pièces (`_rooms_hint` : champ ou titre « T3 », « 5 pièces », « studio »).
+- `crm/assets/js/key-facts.js` : bloc « Même bien, autre annonce » dans les données clés, avec la
+  provenance (portail, agence, lien) et la mention « à confirmer ». `key-facts.js?v=4`,
+  `app-2026.css?v=8`, cache `veliora-crm-v21`.
+- Tests : `TwinFactsTests` dans `tests/test_crawl_quality.py` (129 tests OK). Vérifié en capture mobile.
+- **Limite décidée** : pas de recherche du numéro personnel d'un particulier sur internet (RGPD) ; seuls
+  les numéros publiés dans une annonce ou le numéro public d'une agence sont utilisés.
+- Constat : la table `leads` n'a ni colonne `rooms` ni `agency_name` (l'agence est dans `agency`).
+- Production (logs du 16/12) : `Veliora IA : provider=groq … key=(vide)` — l'assistant n'a aucune clé en
+  production ; passer à OVH ne casse donc rien.
+- À faire ensuite : rebrancher les diagnostics ADEME (identifiants de jeux de données changés, 404).
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 126 tests OK ; test_portal_inquiry ignoré sans pytest
+python -m unittest discover -s tests      # 129 tests OK ; test_portal_inquiry ignoré sans pytest
 ```

@@ -176,3 +176,52 @@ class CardCityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TwinFactsTests(unittest.TestCase):
+    """Croisement interne : coordonnées publiées sur une autre annonce du même bien."""
+
+    def _leads(self, **over):
+        a = {"id": 1, "source": "paruvendu", "postcode": "92370", "surface": 100, "price": 795000,
+             "rooms": 5, "property_fingerprint": "92370_100_800000", "address": "Chaville (92370)",
+             "created_at": "2026-12-01"}
+        b = {"id": 2, "source": "lesiteimmo", "postcode": "92370", "surface": 101, "price": 797000,
+             "rooms": 5, "property_fingerprint": "92370_100_800000", "phone": "01 47 50 11 22",
+             "address": "12 rue de Jouy, 92370 Chaville", "agency": "iad france",
+             "source_url": "https://www.lesiteimmo.com/acheter/x/1", "created_at": "2026-12-02"}
+        b.update(over)
+        return a, b
+
+    def test_contact_of_same_property_is_shown_with_origin(self):
+        from crawler.storage import _annotate_dedup
+
+        a, b = self._leads()
+        _annotate_dedup([a, b])
+        twin = a["_twins"][0]
+        self.assertEqual(twin["phone"], "01 47 50 11 22")
+        self.assertEqual(twin["address"], "12 rue de Jouy, 92370 Chaville")
+        self.assertEqual(twin["source"], "lesiteimmo")
+        self.assertEqual(a["address"], "Chaville (92370)")  # rien n'est recopié dans la fiche
+        self.assertFalse(a.get("phone"))
+        self.assertNotIn("_twins", b)  # l'annonce complète n'apprend rien de l'autre
+
+    def test_different_rooms_or_transaction_are_not_crossed(self):
+        from crawler.storage import _annotate_dedup
+
+        a, b = self._leads(rooms=3)
+        _annotate_dedup([a, b])
+        self.assertNotIn("_twins", a)
+        a, b = self._leads(rooms=None, listing_title="Appartement T3")
+        a["rooms"], a["listing_title"] = None, "Maison 5 pièces"
+        _annotate_dedup([a, b])
+        self.assertNotIn("_twins", a)
+        a, b = self._leads(transaction_type="location")
+        _annotate_dedup([a, b])
+        self.assertNotIn("_twins", a)
+
+    def test_unrelated_listing_is_not_crossed(self):
+        from crawler.storage import _annotate_dedup
+
+        a, b = self._leads(property_fingerprint="92370_60_400000")
+        _annotate_dedup([a, b])
+        self.assertNotIn("_twins", a)

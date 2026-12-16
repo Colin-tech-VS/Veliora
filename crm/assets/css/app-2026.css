@@ -651,3 +651,10 @@ h1, h2, .header-title, .modal h2, .drawer h2 { letter-spacing: -0.015em; }
 
 /* Pas de liseré bronze sur le bloc « Rapprochement » de la fiche. */
 .drawer-matches--featured { border-color: var(--v-border, rgba(21, 32, 43, 0.1)); box-shadow: none; }
+
+/* Coordonnées trouvées sur une autre annonce du même bien. */
+.kf-twins { margin-top: 0.7rem; padding: 0.7rem 0.8rem; border-radius: 14px; background: var(--v-sand); display: flex; flex-direction: column; gap: 0.35rem; }
+.kf-twins ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.kf-twins li { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.kf-twin-main { font-weight: 700; color: var(--brand-text); overflow-wrap: anywhere; }
+@media (max-width: 900px) { #lead-drawer .kf-twin-main { font-size: 15px; } }
