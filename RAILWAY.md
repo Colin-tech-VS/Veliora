@@ -381,7 +381,7 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   du client : `AI_PROVIDER=ovh` et `AI_API_KEY` (clé OVH, jamais affichée). Logs : `provider=ovh`, clé
   présente, veille redémarrée. Reste à confirmer par le client : l'assistant répond dans le CRM.
 
-## Passage 18 — Démo vidéo sur le site public (non poussé)
+## Passage 18 — Démo vidéo sur le site public (en ligne le 16/12, commit 5daa860 sur main)
 
 - Demande : plus de `mailto` pour la démo, une vraie vidéo d'utilisation du CRM avec mise en situation et voix.
 - `vitrine/assets/video/demo-crm.mp4` (1 min 26, 1280×720, 3,3 Mo) + `.vtt` (sous-titres) + `.jpg` (affiche).
@@ -397,6 +397,9 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   puis montage ffmpeg (voix placée au début de chaque scène). Lancer le CRM local avec `CRAWL_ON_SIGNUP=false`.
 - Tests : 145 OK. Vérifié : section sans débordement à 390 et 1440 px, aucune erreur JS.
   Non vérifié : lecture réelle sur iPhone (le navigateur de test ne lit pas le H.264).
+- Dépôt `Colin-tech-VS/StartRent` consulté (lecture seule) : réutilisables pour Veliora = carte des loyers ANIL,
+  tension locative INSEE, géocodage IGN (données publiques). **Ne pas reprendre les annonces Fluximmo**
+  (contrat : pas de redistribution, pénalité 10 000 €). StartRent n'a ni téléphone ni adresse des annonces.
 
 ## Tester en local
 
