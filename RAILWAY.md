@@ -314,8 +314,11 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   présence d'un téléphone, écart au marché ; nouvelle section « Données — règles absolues » (ne rien
   inventer, écran « Accueil », veille automatique).
 - `crawler/ai_discovery.py` suit le même fournisseur par défaut.
-- Tests : `tests/test_ai_ovh.py` (125 tests OK). **Non vérifié avec une vraie clé OVH** : l'appel anonyme
-  depuis le bac à sable est limité (HTTP 429) ; la liste des modèles a été lue en direct le 16/12.
+- Tests : `tests/test_ai_ovh.py` (126 tests OK). **Vérifié avec la vraie clé OVH** (variable `OVH_API_KEY`
+  de l'environnement de travail, jamais affichée) : clé acceptée, modèle présent, premier mot en 0,8 s,
+  réponse en 1,5 s. Ce test a révélé des accents cassés (« numÃ©ro ») : le flux est maintenant lu en UTF-8.
+  Non testé : l'assistant complet dans le CRM avec le vrai portefeuille.
+- Noms de clé acceptés : `AI_API_KEY`, `OVH_AI_ENDPOINTS_ACCESS_TOKEN`, `OVH_API_KEY`.
 - **À faire par le client dans Railway** : `AI_PROVIDER=ovh` et `AI_API_KEY=<jeton OVH>`. Tant que
   `AI_PROVIDER=groq` y est défini, l'assistant reste sur Groq.
 
@@ -323,5 +326,5 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 125 tests OK ; test_portal_inquiry ignoré sans pytest
+python -m unittest discover -s tests      # 126 tests OK ; test_portal_inquiry ignoré sans pytest
 ```

@@ -75,6 +75,12 @@ class OvhProviderTests(unittest.TestCase):
         self.assertEqual(text, "Bonjour")
         self.assertEqual(calls[0][0], "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions")
 
+    def test_stream_is_read_as_utf8(self):
+        r = _Resp(lines=_sse("ok"))
+        r.encoding = "ISO-8859-1"
+        self._run([r])
+        self.assertEqual(r.encoding, "utf-8")
+
     def test_reasoning_draft_not_shown(self):
         lines = ['data: {"choices":[{"delta":{"reasoning_content":"brouillon"}}]}'] + _sse("Réponse")
         text, _ = self._run([_Resp(lines=lines)])

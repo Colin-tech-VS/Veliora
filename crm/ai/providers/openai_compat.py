@@ -313,6 +313,9 @@ class OpenAICompatProvider(AIProvider):
             data: {"choices": [{"delta": {"content": "..."}}]}\\n\\n
             data: [DONE]\\n\\n
         """
+        # Le flux est en UTF-8 ; sans charset annoncé, `requests` le lirait en
+        # ISO-8859-1 et afficherait « numÃ©ro » au lieu de « numéro ».
+        resp.encoding = "utf-8"
         for raw_line in resp.iter_lines(decode_unicode=True):
             if raw_line is None:
                 continue

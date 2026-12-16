@@ -12,10 +12,13 @@ DEFAULT_AI_PROVIDER = "ovh"
 AI_PROVIDER = (os.getenv("AI_PROVIDER") or DEFAULT_AI_PROVIDER).strip().lower()
 
 # Clé d'API du fournisseur hébergé. Pour OVH, le nom officiel
-# OVH_AI_ENDPOINTS_ACCESS_TOKEN est aussi accepté.
+# OVH_AI_ENDPOINTS_ACCESS_TOKEN (ou OVH_API_KEY) est aussi accepté.
 # Inutile pour Ollama (qui utilise OLLAMA_API_KEY si reverse-proxy auth).
 AI_API_KEY = (
-    os.getenv("AI_API_KEY") or os.getenv("OVH_AI_ENDPOINTS_ACCESS_TOKEN") or ""
+    os.getenv("AI_API_KEY")
+    or os.getenv("OVH_AI_ENDPOINTS_ACCESS_TOKEN")
+    or os.getenv("OVH_API_KEY")
+    or ""
 ).strip()
 
 # Modèle de secours si le modèle principal est indisponible ou saturé
