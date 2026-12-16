@@ -28,11 +28,11 @@ logger = logging.getLogger(__name__)
 BAN_SEARCH = "https://api-adresse.data.gouv.fr/search"
 DPE_EXISTANT = (
     "https://data.ademe.fr/data-fair/api/v1/datasets/"
-    "dpe-v2-logements-existants/lines"
+    "dpe03existant/lines"
 )
 DPE_NEUF = (
     "https://data.ademe.fr/data-fair/api/v1/datasets/"
-    "dpe-v2-logements-neufs/lines"
+    "dpe02neuf/lines"
 )
 CADASTRE_PARCELLE = "https://apicarto.ign.fr/api/cadastre/parcelle"
 
@@ -144,6 +144,8 @@ _DPE_SURFACE_KEYS = ("surface_habitable_logement", "surface_habitable", "shab")
 _DPE_DPE_KEYS = ("etiquette_dpe", "classe_consommation_energie", "classe_dpe")
 _DPE_GES_KEYS = ("etiquette_ges", "classe_estimation_ges")
 _DPE_CONSO_KEYS = ("conso_5_usages_par_m2_ep", "consommation_energie", "conso_5_usages_ep")
+_DPE_CO2_KEYS = ("emission_ges_5_usages_par_m2", "estimation_ges")
+_DPE_DATE_KEYS = ("date_etablissement_dpe", "date_reception_dpe")
 _DPE_YEAR_KEYS = ("annee_construction", "annee_construction_logement")
 _DPE_TYPE_KEYS = ("type_batiment", "tr002_type_batiment_description")
 _DPE_ADDR_KEYS = ("adresse_ban", "adresse_brut", "geo_adresse", "adresse_(ban)")
@@ -187,6 +189,8 @@ def dpe_candidates(
     city: str | None = None,
     surface: float | None = None,
     energy_class: str | None = None,
+    energy_consumption: int | None = None,
+    co2_emission: int | None = None,
     include_new: bool = True,
     limit: int = 60,
 ) -> list[AddressCandidate]:
@@ -201,7 +205,7 @@ def dpe_candidates(
     # Construit une requête Elasticsearch (param `qs`) sur les champs de localisation.
     clauses: list[str] = []
     if citycode:
-        clauses.append(f'(code_insee_ban:"{citycode}" OR code_insee_commune_actualise:"{citycode}")')
+        clauses.append(f'code_insee_ban:"{citycode}"')
     elif postcode:
         clauses.append(f'(code_postal_ban:"{postcode}" OR code_postal_brut:"{postcode}")')
     elif city:
@@ -217,6 +221,28 @@ def dpe_candidates(
         params["qs"] += f' AND etiquette_dpe:"{energy_class.upper()}"'
 
     rows: list[dict] = []
+    # « Signature » du diagnostic : les chiffres affichés par l'annonce
+    # (consommation et émissions au m², surface) désignent souvent un seul logement
+    # de la commune. Recherche stricte d'abord ; ses résultats sont marqués.
+    signature_rows: list[dict] = []
+    if energy_consumption and surface and qs:
+        sig = (
+            f"{qs} AND conso_5_usages_par_m2_ep:[{energy_consumption - 1} TO {energy_consumption + 1}]"
+            f" AND surface_habitable_logement:[{max(0, surface - 2)} TO {surface + 2}]"
+        )
+        if co2_emission:
+            sig += f" AND emission_ges_5_usages_par_m2:[{max(0, co2_emission - 1)} TO {co2_emission + 1}]"
+        for url in [DPE_EXISTANT] + ([DPE_NEUF] if include_new else []):
+            try:
+                r = _session().get(url, params={"qs": sig, "size": 40}, timeout=_TIMEOUT + 6)
+                r.raise_for_status()
+                signature_rows.extend(r.json().get("results") or [])
+            except (requests.RequestException, ValueError) as exc:
+                logger.warning("DPE ADEME signature (%s): %s", url.rsplit("/", 2)[-2], str(exc)[:140])
+        for row in signature_rows:
+            row["_signature"] = True
+        rows.extend(signature_rows)
+
     endpoints = [DPE_EXISTANT] + ([DPE_NEUF] if include_new else [])
     for url in endpoints:
         try:
@@ -248,7 +274,12 @@ def dpe_candidates(
                 dpe_energy_class=(str(_pick(row, _DPE_DPE_KEYS) or "").upper() or None),
                 dpe_climate_class=(str(_pick(row, _DPE_GES_KEYS) or "").upper() or None),
                 energy_consumption=_i(_pick(row, _DPE_CONSO_KEYS)),
-                raw={"dataset": "dpe-ademe"},
+                raw={
+                    "dataset": "dpe-ademe",
+                    "dpe_signature": bool(row.get("_signature")),
+                    "co2_emission": _i(_pick(row, _DPE_CO2_KEYS)),
+                    "dpe_date": _pick(row, _DPE_DATE_KEYS),
+                },
             )
         )
     return out

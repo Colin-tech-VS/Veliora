@@ -341,9 +341,29 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   production ; passer à OVH ne casse donc rien.
 - À faire ensuite : rebrancher les diagnostics ADEME (identifiants de jeux de données changés, 404).
 
+## Passage 16 — adresse exacte par le diagnostic énergétique (16/12, NON POUSSÉ)
+
+- Demande : trouver l'adresse exacte du bien. Pas de numéro d'agence. Numéro de particulier : légal seulement.
+- Panne réparée : `crawler/address_match/sources.py` pointait sur des jeux ADEME disparus (404).
+  Nouveaux jeux : `dpe03existant`, `dpe02neuf` ; le champ `code_insee_commune_actualise` n'existe plus (400).
+- Nouveau : recherche stricte « signature » (consommation ±1, émissions ±1, surface ±2 m² dans la commune).
+  `resolver._signature_match` : une seule adresse → `precision = "dpe_identique"`, confiance 95 (88 sans
+  émissions). Plusieurs adresses → aucune n'est retenue.
+- Correction d'un risque existant : quand plusieurs adresses étaient à égalité, l'ancienne logique en
+  désignait une avec une note de 100. Désormais égalité (`TIE_MARGIN = 4`) = pas de rue affichée
+  (`AMBIGUOUS_MAX_SCORE = 30`, sous le seuil de `street_from_resolution`).
+- `features.py` : lecture de « kWhEP/m².an », « kgeqCO2/m².an », « kg CO₂ ».
+- Tests : `tests/test_dpe_address.py` (137 tests OK). Mesure réelle sur 20 diagnostics de Chaville :
+  14 bonnes adresses affichées, 6 sans rue (ambiguës ou sans numéro), 0 fausse. Mesure optimiste : les
+  chiffres venaient du diagnostic lui-même ; une annonce peut les arrondir ou ne pas les afficher.
+- Limite : il faut que la fiche de l'annonce ait été lue (pas seulement la carte de la liste) pour avoir
+  la consommation. En mode prudent, 6 fiches par portail et par passage.
+- Idée du client à étudier : départager les adresses candidates en comparant la photo extérieure de
+  l'annonce avec des vues de rue (modèle de vision OVH ; images libres Panoramax plutôt que Google).
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 129 tests OK ; test_portal_inquiry ignoré sans pytest
+python -m unittest discover -s tests      # 137 tests OK ; test_portal_inquiry ignoré sans pytest
 ```

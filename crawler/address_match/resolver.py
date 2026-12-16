@@ -26,6 +26,10 @@ logger = logging.getLogger(__name__)
 # Seuil minimal pour proposer une adresse « probable » en tête de sortie.
 PROBABLE_MIN_SCORE = 55
 MAX_CANDIDATES_OUT = 5
+# Deux adresses à moins de TIE_MARGIN points l'une de l'autre = indécidable.
+TIE_MARGIN = 4
+# Note maximale d'une candidate non départagée (sous le seuil d'affichage d'une rue).
+AMBIGUOUS_MAX_SCORE = 30
 CADASTRE_ENRICH_MIN_SCORE = 70
 
 
@@ -80,6 +84,51 @@ def _market_m2(commune: dict, feats: ListingFeatures) -> int | None:
     return None
 
 
+def _address_key(address: str | None) -> str:
+    import re
+    import unicodedata
+
+    a = unicodedata.normalize("NFD", (address or "").lower())
+    a = "".join(c for c in a if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", " ", a).strip()
+
+
+def _signature_match(feats: ListingFeatures, candidates: list) -> dict[str, Any]:
+    """Adresses dont le diagnostic a les mêmes chiffres que l'annonce.
+
+    Confiance : 95 si consommation ET émissions concordent, 88 si l'annonce ne
+    donne que la consommation. Une adresse sans numéro de voie ne compte pas.
+    """
+    import re
+
+    by_addr: dict[str, Any] = {}
+    for c in candidates:
+        if c.source != "dpe" or not c.raw.get("dpe_signature"):
+            continue
+        if not re.search(r"\d", (c.address or "").split(" ")[0] if c.address else ""):
+            continue
+        by_addr.setdefault(_address_key(c.address), c)
+    out: dict[str, Any] = {"addresses": len(by_addr), "address": None, "confidence": 0,
+                           "reason": "", "latitude": None, "longitude": None}
+    if len(by_addr) != 1:
+        return out
+    cand = next(iter(by_addr.values()))
+    with_co2 = bool(feats.co2_emission and cand.raw.get("co2_emission") is not None)
+    bits = [f"{feats.energy_consumption} kWh/m²/an"]
+    if with_co2:
+        bits.append(f"{feats.co2_emission} kg CO₂/m²/an")
+    if feats.surface:
+        bits.append(f"{feats.surface:g} m²")
+    out.update(
+        address=cand.address,
+        confidence=95 if with_co2 else 88,
+        reason="Diagnostic énergétique identique (" + ", ".join(bits) + ") — une seule adresse dans la commune",
+        latitude=cand.latitude,
+        longitude=cand.longitude,
+    )
+    return out
+
+
 def resolve_address(
     feats: ListingFeatures,
     *,
@@ -99,6 +148,8 @@ def resolve_address(
         city=commune.get("city"),
         surface=feats.surface,
         energy_class=feats.dpe_energy_class,
+        energy_consumption=feats.energy_consumption,
+        co2_emission=feats.co2_emission,
     )
 
     # 2) Candidats BAN si une adresse partielle / rue figure dans l'annonce
@@ -153,10 +204,47 @@ def resolve_address(
         else None
     )
 
+    # Égalité entre plusieurs adresses différentes : rien ne permet de choisir.
+    # On ne désigne pas une rue au hasard — elles restent de simples candidates.
+    tied = {
+        _address_key(sc.candidate.address)
+        for sc in scored
+        if sc.score >= top_score - TIE_MARGIN
+    }
+    ambiguous = bool(probable) and len(tied) > 1
+    if ambiguous:
+        probable = None
+        for c in candidates_out:
+            c["score"] = min(int(c["score"] or 0), AMBIGUOUS_MAX_SCORE)
+
+    # Diagnostic énergétique identique : si les chiffres de l'annonce ne désignent
+    # qu'UNE adresse dans la commune, c'est l'adresse du bien. S'ils en désignent
+    # plusieurs, on ne tranche pas : elles restent de simples candidates.
+    signature = _signature_match(feats, deduped)
+    precision = None
+    if signature["addresses"] == 1:
+        probable = signature["address"]
+        top_score = max(top_score, signature["confidence"])
+        precision = "dpe_identique"
+        for c in candidates_out:
+            if c["adresse"] == probable:
+                c["score"] = max(c["score"], signature["confidence"])
+                c["raisons"] = [signature["reason"]] + [x for x in c["raisons"] if x != signature["reason"]]
+                break
+        else:
+            candidates_out.insert(0, {
+                "adresse": probable, "score": signature["confidence"], "source": "dpe",
+                "latitude": signature["latitude"], "longitude": signature["longitude"],
+                "parcelle": None, "raisons": [signature["reason"]],
+            })
+        candidates_out.sort(key=lambda c: -int(c["score"] or 0))
+
     return {
         "ok": True,
         "adresse_probable": probable,
         "score_confiance": top_score if probable else 0,
+        "precision": precision,
+        "dpe_identiques": signature["addresses"],
         "candidats": candidates_out,
         "commune": {
             "ville": commune.get("city"),
@@ -168,7 +256,11 @@ def resolve_address(
         "note": (
             None
             if probable
-            else "Aucune adresse au-dessus du seuil de confiance — candidats fournis sans certitude."
+            else (
+                "Plusieurs adresses correspondent autant l'une que l'autre — aucune n'est retenue."
+                if ambiguous
+                else "Aucune adresse au-dessus du seuil de confiance — candidats fournis sans certitude."
+            )
         ),
     }
 

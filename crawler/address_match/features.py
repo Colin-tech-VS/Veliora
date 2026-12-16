@@ -39,8 +39,12 @@ _REF_RE = re.compile(r"(?:r[ée]f[ée]rence|r[ée]f\.?|ref)\s*[:#]?\s*([A-Za-z0-
 # DPE / GES
 _DPE_RE = re.compile(r"(?:DPE|classe\s*[ée]nerg(?:ie|[ée]tique))\D{0,12}?\b([A-G])\b", re.I)
 _GES_RE = re.compile(r"(?:GES|climat|[ée]mission)\D{0,12}?\b([A-G])\b", re.I)
-_CONSO_RE = re.compile(r"(\d{1,4})\s*kwh\s*/?\s*m[²2]?\s*/?\s*an", re.I)
-_CO2_RE = re.compile(r"(\d{1,3})\s*kg(?:\s*(?:eq)?\s*co2)?\s*/?\s*m[²2]?\s*/?\s*an", re.I)
+# « 270 kWh/m²/an », « 270 kWhEP/m².an », « 270 kWh ep / m2 / an »
+_CONSO_RE = re.compile(r"(\d{1,4})\s*kwh\s*(?:ep|ef)?\s*/?\s*m[²2]?\s*[/.]?\s*an", re.I)
+# « 10 kg CO2/m²/an », « 10 kgeqCO2/m².an », « 10 kg CO₂ / m2 / an »
+_CO2_RE = re.compile(
+    r"(\d{1,3})\s*kg\s*(?:[ée]q\.?\s*)?(?:co\s*[2₂])?\s*/?\s*m[²2]?\s*[/.]?\s*an", re.I
+)
 
 _PRICE_M2_RE = re.compile(r"(\d[\d\s .]{2,})\s*€?\s*/\s*m[²2]", re.I)
 
