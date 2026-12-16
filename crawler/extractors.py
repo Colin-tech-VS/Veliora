@@ -1360,7 +1360,139 @@ def deep_enhance_listing_contacts(html: str, url: str, lead: LeadData) -> LeadDa
             lead.raw_extras["listing_image_url"] = imgs[0]
             lead.raw_extras["listing_image_urls"] = imgs
     lead.raw_extras["deep_contact_refresh"] = True
+    lead = apply_structured_listing_data(html, lead, url)
+    _drop_junk_contacts(lead)
     return lead
+
+
+_LD_SCRIPT_RE = re.compile(
+    r"<script[^>]*type=[\"']application/ld\+json[\"'][^>]*>(.*?)</script>", re.S | re.I
+)
+_LD_HOME_TYPES = (
+    "accommodation", "apartment", "house", "residence", "singlefamilyresidence",
+    "realestatelisting", "product", "offer", "place",
+)
+
+
+def apply_structured_listing_data(html: str, lead: "LeadData", page_url: str = "") -> "LeadData":
+    """Complète l'annonce avec les données structurées de la page (schema.org).
+
+    Ce sont les données que le site publie lui-même pour les moteurs de recherche :
+    commune, code postal, rue, coordonnées, surface, prix, photo. On ne remplit que
+    les champs encore vides — sauf la commune, plus fiable ici que dans le texte.
+    """
+    if not html or "ld+json" not in html:
+        return lead
+    found: dict[str, Any] = {}
+
+    def _types(obj: dict) -> str:
+        t = obj.get("@type", "")
+        return " ".join(t).lower() if isinstance(t, list) else str(t).lower()
+
+    def walk(obj: Any) -> None:
+        if isinstance(obj, list):
+            for item in obj:
+                walk(item)
+            return
+        if not isinstance(obj, dict):
+            return
+        types = _types(obj)
+        if "breadcrumb" in types or "organization" in types or "website" in types:
+            return
+        if any(t in types for t in _LD_HOME_TYPES):
+            addr = obj.get("address")
+            if isinstance(addr, dict):
+                for src, dst in (
+                    ("addressLocality", "city"),
+                    ("postalCode", "postcode"),
+                    ("streetAddress", "street"),
+                ):
+                    val = str(addr.get(src) or "").strip()
+                    if val and dst not in found:
+                        found[dst] = val
+            geo = obj.get("geo")
+            if isinstance(geo, dict) and "lat" not in found:
+                try:
+                    found["lat"] = float(geo.get("latitude"))
+                    found["lng"] = float(geo.get("longitude"))
+                except (TypeError, ValueError):
+                    pass
+            size = obj.get("floorSize")
+            if isinstance(size, dict) and "surface" not in found:
+                try:
+                    found["surface"] = float(str(size.get("value")).replace(",", "."))
+                except (TypeError, ValueError):
+                    pass
+            offers = obj.get("offers")
+            offer = offers[0] if isinstance(offers, list) and offers else offers
+            if isinstance(offer, dict) and "price" not in found:
+                try:
+                    found["price"] = int(float(str(offer.get("price")).replace(",", ".")))
+                except (TypeError, ValueError):
+                    pass
+            img = obj.get("image")
+            img = img[0] if isinstance(img, list) and img else img
+            if isinstance(img, dict):
+                img = img.get("url")
+            if isinstance(img, str) and img.startswith("http") and "image" not in found:
+                found["image"] = img
+        for val in obj.values():
+            if isinstance(val, (dict, list)):
+                walk(val)
+
+    for raw in _LD_SCRIPT_RE.findall(html):
+        try:
+            walk(json.loads(raw.strip()))
+        except (ValueError, TypeError):
+            continue
+    if not found:
+        return lead
+
+    postcode = found.get("postcode", "")
+    if found.get("city") and re.fullmatch(r"\d{5}", postcode or ""):
+        lead.city = found["city"]
+        lead.postcode = postcode
+    elif found.get("city") and not lead.city:
+        lead.city = found["city"]
+    street = found.get("street", "")
+    if street and not lead.address and re.search(r"\d|rue|avenue|boulevard|chemin|place|allée|impasse|quai", street, re.I):
+        lead.address = street
+    if found.get("surface") and not lead.surface and 5 <= found["surface"] <= 5000:
+        lead.surface = found["surface"]
+    if found.get("price") and not lead.price and found["price"] >= 100:
+        lead.price = found["price"]
+    extras = dict(lead.raw_extras or {})
+    if found.get("image") and not extras.get("listing_image_url"):
+        extras["listing_image_url"] = found["image"]
+    if "lat" in found and -90 <= found["lat"] <= 90 and found["lat"] != 0:
+        extras.setdefault("geo", {"lat": found["lat"], "lng": found["lng"]})
+    lead.raw_extras = extras
+    return lead
+
+
+def _drop_junk_contacts(lead: "LeadData") -> None:
+    """Un numéro ou un nom douteux (« tel:$1 », « bre de pièces ») vaut « inconnu » :
+    mieux vaut un champ vide qu'une donnée fausse."""
+    from crawler.validation import _email_ok, _name_ok, _phone_ok
+
+    if lead.phone and not _phone_ok(lead.phone):
+        lead.phone = None
+    if lead.email and not _email_ok(lead.email):
+        lead.email = None
+    if lead.type == "agence" and lead.agency and (lead.first_name or lead.last_name):
+        # Le « nom » lu sur la page est celui de l'agence (souvent suivi de
+        # « 668 annonces ») : ce n'est pas une personne.
+        words = " ".join(p for p in (lead.first_name, lead.last_name) if p).lower()
+        head = lead.agency.lower().split()[0] if lead.agency.split() else ""
+        if (head and head in words) or re.search(r"\d+\s*annonces?", words):
+            lead.first_name = None
+            lead.last_name = None
+    if (lead.first_name or lead.last_name) and not _name_ok(lead.first_name, lead.last_name):
+        words = " ".join(p for p in (lead.first_name, lead.last_name) if p).lower()
+        # Fragments de libellés techniques pris pour un nom.
+        if re.search(r"pi[èe]ces?|chambres?|surface|prix|étage|etage|m²|m2|\d", words) or len(words) < 4:
+            lead.first_name = None
+            lead.last_name = None
 
 
 def _price_context_text(el) -> str:

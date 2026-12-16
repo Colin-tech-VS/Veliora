@@ -27,6 +27,7 @@ _TYPE_RE = re.compile(
     re.I,
 )
 _PLACEHOLDER_RE = re.compile(r"transparent|1x1|placeholder|blank\.|spacer|loading", re.I)
+_PRO_ALT_RE = re.compile(r"\s*pro\s*:\s*(.{2,80})", re.I)
 _NOISE_RE = re.compile(r"^(nouveau|exclusivit[ée]|voir d'autres photos|\d{1,3})$", re.I)
 
 
@@ -163,6 +164,12 @@ def extract_cards(html: str, page_url: str, urls: list[str]) -> dict[str, dict]:
         hint = parse_card_strings(list(node.stripped_strings))
         if not (hint.get("price") or hint.get("surface")):
             continue
+        # Annonceur professionnel indiqué sur la carte (logo « pro : iad France »).
+        for img in node.find_all("img"):
+            m_pro = _PRO_ALT_RE.match(img.get("alt") or "")
+            if m_pro:
+                hint["agency"] = m_pro.group(1).strip()
+                break
         for img in node.find_all("img"):
             # Image différée : la vraie adresse est dans data-src, src est un pixel vide.
             for attr in ("data-src", "data-original", "data-lazy-src", "data-lazy", "src"):
@@ -259,6 +266,16 @@ def apply_card_hint(
             lead.postcode = postcode
             changed = True
     extras = dict(lead.raw_extras or {})
+    if hint.get("agency") and not lead.agency:
+        lead.agency = hint["agency"]
+        lead.type = "agence"
+        extras["publisher_audit"] = {
+            "type": "agence",
+            "agency": hint["agency"],
+            "confidence": "high",
+            "source": "list_card",
+        }
+        changed = True
     if hint.get("title") and not extras.get("listing_title"):
         extras["listing_title"] = hint["title"]
         changed = True

@@ -855,6 +855,13 @@ def fetch_page(
 
         reset_block_rotation_counter()
 
+    from crawler import host_health
+
+    if host_health.is_down(url):
+        return FetchResult(
+            error_code=CrawlError.FETCH_FAILED,
+            error_detail="site injoignable — nouvelle tentative plus tard",
+        )
     result = _fetch_page_once(
         url,
         scroll_lazy=scroll_lazy,
@@ -863,6 +870,7 @@ def fetch_page(
         prefer_browser=prefer_browser,
         fast_mode=fast_mode,
     )
+    host_health.record(url, ok=result.ok, detail=result.error_detail)
     if result.ok:
         return result
     if not _is_block_result(result):

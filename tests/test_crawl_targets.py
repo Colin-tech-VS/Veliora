@@ -93,6 +93,7 @@ class ListCardsTests(unittest.TestCase):
         <div>1 046 000 €</div><h3>Maison</h3><span>146 m<sup>2</sup></span>
         <span>Chaville (92)</span><span>7 pièces</span><span>5 chambres</span>
         <span>Terrain 505 m<sup>2</sup></span>
+        <img alt="pro : iad France" src="https://img.example/logo.png">
         <p>Située en plein centre-ville de Chaville, cette maison offre 7 pièces dont 5 chambres.</p>
       </a></div>
       <div class="card"><a href="/immobilier/vente/appartement/1298706610A1KIVHAP000">
@@ -118,6 +119,8 @@ class ListCardsTests(unittest.TestCase):
         self.assertEqual(c1["city"], "Chaville")
         self.assertEqual(c1["rooms"], 7)
         self.assertEqual(c1["image"], "https://img.example/1.jpg")
+        self.assertEqual(c1["agency"], "iad France")
+        self.assertNotIn("agency", cards[self.U2])
         self.assertEqual(cards[self.U2]["price"], 139500)
         self.assertEqual(cards[self.U2]["surface"], 20.0)
 
@@ -136,6 +139,8 @@ class ListCardsTests(unittest.TestCase):
         self.assertEqual(lead.city, "Chaville")
         self.assertEqual(lead.postcode, "92370")
         self.assertIn("Maison", lead.raw_extras["listing_title"])
+        self.assertEqual(lead.agency, "iad France")
+        self.assertEqual(lead.type, "agence")
         self.assertFalse(apply_card_hint(LeadData(source_url="x"), "https://autre.example/a"))
         # Sans contexte de recherche : le code postal vient du référentiel des communes.
         lead2 = LeadData(source_url=self.U2, source="ParuVendu")

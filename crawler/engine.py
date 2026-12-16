@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import random
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -166,13 +167,31 @@ class CrawlerEngine:
         """L'adresse de la fiche contient « ville-codepostal » (ex. /chaville-92370/) :
         elle fait foi même si la page cite d'autres communes (annonces similaires)."""
         target = (self._crawl_city or "").strip()
-        postcode = str(self._crawl_postcode or "").strip()
-        if not target or len(postcode) != 5 or not url:
+        if not target or not url:
             return False
         from crawler.city_urls import _slug
 
         path = urlparse(url).path.lower()
-        return f"{_slug(target)}-{postcode}" in path
+        m = re.search(rf"(?<![a-z0-9]){re.escape(_slug(target))}-(\d{{5}})(?!\d)", path)
+        if not m:
+            return False
+        known = {str(self._crawl_postcode or "").strip()}
+        row = self._crawl_commune_row or {}
+        known.add(str(row.get("postcode") or "").strip())
+        for extra in row.get("postcodes") or []:
+            known.add(str(extra).strip())
+        known.discard("")
+        if not known:
+            try:
+                from crawler.fr_communes import resolve_commune
+
+                found = resolve_commune(target, None) or {}
+                if found.get("postcode"):
+                    known.add(str(found["postcode"]))
+            except Exception:  # noqa: BLE001
+                pass
+        # Code postal inconnu : le nom de la commune dans l'adresse suffit.
+        return not known or m.group(1) in known
 
     def _load_adapters(self, agency_id: str) -> dict[str, BaseAdapter]:
         return build_adapters(get_sources(agency_id, sync=True, live_counts=False))
@@ -2298,6 +2317,19 @@ class CrawlerEngine:
             lead.raw_extras = extras
         return changed
 
+    def _card_in_target_city(self, url: str, hint: dict) -> bool:
+        """Une annonce n'est enregistrée depuis sa carte que si sa commune est prouvée :
+        par la carte elle-même, sinon par l'adresse de la fiche."""
+        target = (self._crawl_city or "").strip()
+        if not target:
+            return True
+        from crawler.city_urls import _slug
+
+        if hint.get("city"):
+            return _slug(hint["city"]) == _slug(target)
+        path = urlparse(url).path.lower()
+        return bool(re.search(rf"(?<![a-z0-9]){re.escape(_slug(target))}(?![a-z0-9])", path))
+
     def _save_card_listing(
         self,
         url: str,
@@ -2315,15 +2347,16 @@ class CrawlerEngine:
             return False
         if is_excluded_listing_url(url) or get_lead_by_source_url(url, None) is not None:
             return False
-        if self._crawl_city and hint.get("city"):
-            from crawler.city_urls import _slug as _slugify_city
-
-            if _slugify_city(hint["city"]) != _slugify_city(self._crawl_city):
-                result.out_of_city += 1
-                return False
+        if not self._card_in_target_city(url, hint):
+            result.out_of_city += 1
+            return False
         stub = LeadData(source_url=url, source=adapter.source_name)
         if not self._fill_from_card(stub, url, adapter):
             return False
+        if self._crawl_city and not stub.city:
+            # Commune prouvée par l'adresse de la fiche.
+            stub.city = self._crawl_city
+            stub.postcode = stub.postcode or (self._crawl_postcode or None)
         return self._save_listing_snapshot(
             stub,
             url,
@@ -2507,7 +2540,17 @@ class CrawlerEngine:
                 fetched = fetched2
         if not fetched.ok:
             stub = LeadData(source_url=url, source=adapter.source_name)
-            has_card = self._fill_from_card(stub, url, adapter)
+            from crawler.list_cards import card_hint as _card_hint
+
+            _hint = _card_hint(url)
+            has_card = bool(
+                _hint
+                and self._card_in_target_city(url, _hint)
+                and self._fill_from_card(stub, url, adapter)
+            )
+            if has_card and self._crawl_city and not stub.city:
+                stub.city = self._crawl_city
+                stub.postcode = stub.postcode or (self._crawl_postcode or None)
             if import_mode or deep_refresh or self._veille_mode or has_card:
                 if self._save_listing_snapshot(
                     stub,

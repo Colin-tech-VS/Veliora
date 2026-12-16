@@ -126,7 +126,17 @@ class BaseAdapter(ABC):
         # adaptateurs) — alimentent le rapprochement d'adresse en post-processing.
         from crawler.address_match.features import apply_features_to_lead
 
+        from crawler.extractors import _drop_junk_contacts, apply_structured_listing_data
+
+        lead = apply_structured_listing_data(html, lead, url)
+        # Les données propres au portail (fiables) ont le dernier mot sur les
+        # heuristiques génériques appliquées entre-temps.
+        lead = self.finalize_listing(html, url, lead)
+        _drop_junk_contacts(lead)
         apply_features_to_lead(lead, soup, url, html=html)
+        return lead
+
+    def finalize_listing(self, html: str, url: str, lead: LeadData) -> LeadData:
         return lead
 
     def enhance_listing(self, html: str, url: str, lead: LeadData) -> LeadData:
@@ -299,24 +309,137 @@ class BienIciAdapter(BaseAdapter):
 
 
 class ParuVenduAdapter(BaseAdapter):
+    """Lecture dédiée des fiches ParuVendu.
+
+    La page expose des données fiables : couche de données (code postal, prix,
+    surface), titre (« … à Chaville (92370) »), description (« proposée par
+    l'agence immobilière X » ou par un particulier), date de mise à jour.
+    Le téléphone est masqué derrière le formulaire de contact : on ne le déduit pas.
+    """
+
+    _DATA_RE = re.compile(r'\{[^{}]*"typepage"\s*:\s*"detail"[^{}]*\}')
+    _TITLE_CITY_RE = re.compile(r"\bà\s+([^()<>]{2,60}?)\s*\((\d{5})\)")
+    _AGENCY_RE = re.compile(
+        r"propos[ée]e?\s+par\s+(?:l['’]\s*agence(?:\s+immobili[èe]re)?|le\s+professionnel|"
+        r"le\s+promoteur|le\s+constructeur|le\s+notaire|l['’]\s*office\s+notarial)\s+(.+?)\s+sur\s+ParuVendu",
+        re.I,
+    )
+    _PRIVATE_RE = re.compile(r"propos[ée]e?\s+par\s+un\s+particulier|de\s+particulier\s+à\s+particulier", re.I)
+    _UPDATED_RE = re.compile(r"Mise\s+à\s+jour\s*(?:le\s*)?(\d{2})/(\d{2})/(\d{4})", re.I)
+
     def enhance_listing(self, html: str, url: str, lead: LeadData) -> LeadData:
-        from bs4 import BeautifulSoup
-        soup = BeautifulSoup(html, "lxml")
-        lead = extract_from_selectors(
-            soup,
-            {
-                "address": ".detail-title, [itemprop=address], h1",
-                "surface": ".criteria-surface, .surface",
-                "price": ".detail-price, .prix",
-                "name": ".seller-name, .contact-name",
-                "phone": "a[href^='tel:']",
-                "email": "a[href^='mailto:']",
-            },
-            lead,
-            overwrite=True,
-            page_url=url,
-        )
-        return _extract_embedded_phones(html, lead)
+        import html as html_lib
+        import json
+
+        from crawler.validation import _name_ok, _phone_ok
+
+        # 1) Couche de données de la page (code postal, prix, surface).
+        m = self._DATA_RE.search(html or "")
+        data: dict = {}
+        if m:
+            try:
+                data = json.loads(m.group(0))
+            except ValueError:
+                data = {}
+        cp = str(data.get("CP") or "").strip()
+        if re.fullmatch(r"\d{5}", cp):
+            lead.postcode = cp
+        for key, attr, cast in (("prixmax", "price", int), ("surfmax", "surface", float)):
+            raw = str(data.get(key) or "").strip()
+            if raw and not getattr(lead, attr):
+                try:
+                    value = cast(raw)
+                except ValueError:
+                    continue
+                if value > 0:
+                    setattr(lead, attr, value)
+
+        # 2) Titre : « Annonce vente appartement … à Chaville (92370) ».
+        t = re.search(r"<title[^>]*>(.*?)</title>", html or "", re.S | re.I)
+        title = html_lib.unescape(t.group(1)).strip() if t else ""
+        mc = self._TITLE_CITY_RE.search(title)
+        if mc:
+            lead.city = mc.group(1).strip()
+            lead.postcode = lead.postcode or mc.group(2)
+
+        # 3) Annonceur : agence nommée ou particulier.
+        d = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', html or "", re.I)
+        desc = html_lib.unescape(d.group(1)) if d else ""
+        extras = dict(lead.raw_extras or {})
+        ma = self._AGENCY_RE.search(desc)
+        if ma:
+            name = ma.group(1).strip(" .,-")
+            lead.agency = name
+            lead.type = "agence"
+            lead.first_name = None
+            lead.last_name = None
+            extras["publisher_audit"] = {
+                "type": "agence",
+                "agency": name,
+                "confidence": "high",
+                "source": "paruvendu_description",
+            }
+        elif self._PRIVATE_RE.search(desc):
+            lead.type = "particulier"
+            lead.agency = None
+            extras["publisher_audit"] = {
+                "type": "particulier",
+                "agency": None,
+                "confidence": "high",
+                "source": "paruvendu_description",
+            }
+
+        # 4) Date de mise à jour (faute de date de publication).
+        if not lead.published_at:
+            mu = self._UPDATED_RE.search(re.sub(r"<[^>]+>", " ", html or ""))
+            if mu:
+                lead.published_at = f"{mu.group(3)}-{mu.group(2)}-{mu.group(1)}"
+
+        if data.get("DPE") and str(data["DPE"]).upper() in "ABCDEFG":
+            extras.setdefault("dpe", str(data["DPE"]).upper())
+        lead.raw_extras = extras
+
+        # 5) Jamais de valeur parasite : un numéro ou un nom douteux vaut « inconnu ».
+        lead = _extract_embedded_phones(html, lead)
+        if not _phone_ok(lead.phone):
+            lead.phone = None
+        if lead.type != "agence" and not _name_ok(lead.first_name, lead.last_name):
+            lead.first_name = None
+            lead.last_name = None
+        return lead
+
+    def finalize_listing(self, html: str, url: str, lead: LeadData) -> LeadData:
+        return self.enhance_listing(html, url, lead)
+
+
+class LeSiteImmoAdapter(BaseAdapter):
+    """LeSiteImmo regroupe des annonces d'agences : le nom de l'agence est dans le
+    titre de la page (« … — Réf. 2174921 · iad france »)."""
+
+    _TITLE_AGENCY_RE = re.compile(r"·\s*([^·<>|]{2,60})\s*$")
+
+    def enhance_listing(self, html: str, url: str, lead: LeadData) -> LeadData:
+        import html as html_lib
+
+        t = re.search(r"<title[^>]*>(.*?)</title>", html or "", re.S | re.I)
+        title = html_lib.unescape(t.group(1)).strip() if t else ""
+        m = self._TITLE_AGENCY_RE.search(title)
+        if m:
+            name = m.group(1).strip()
+            lead.agency = name
+            lead.type = "agence"
+            extras = dict(lead.raw_extras or {})
+            extras["publisher_audit"] = {
+                "type": "agence",
+                "agency": name,
+                "confidence": "high",
+                "source": "lesiteimmo_title",
+            }
+            lead.raw_extras = extras
+        return lead
+
+    def finalize_listing(self, html: str, url: str, lead: LeadData) -> LeadData:
+        return self.enhance_listing(html, url, lead)
 
 
 class LeFigaroAdapter(BaseAdapter):
@@ -510,8 +633,9 @@ DEFAULT_SOURCES: list[AdapterConfig] = [
         base_url="https://www.lesiteimmo.com",
         search_url="https://www.lesiteimmo.com/acheter/appartement",
         listing_patterns=[
-            r"lesiteimmo\.com/acheter/[^\"'\s]+/[^\"'\s]+/\d{5,}",
+            r"lesiteimmo\.com/(?:acheter|louer)/[a-z0-9-]+/[a-z0-9-]+-\d{5}/\d{5,}(?![\w-])",
         ],
+        strict_patterns=True,
     ),
     AdapterConfig(
         id="streamestate",
@@ -548,7 +672,7 @@ ADAPTER_CLASSES = {
     "etreproprio": GenericAdapter,
     "maisonappart": GenericAdapter,
     "ouestfranceimmo": GenericAdapter,
-    "lesiteimmo": GenericAdapter,
+    "lesiteimmo": LeSiteImmoAdapter,
     "streamestate": GenericAdapter,
     "notaires": GenericAdapter,
 }

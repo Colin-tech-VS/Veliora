@@ -61,6 +61,13 @@ def note_block(url: str = "") -> None:
     logger.warning("Blocage détecté (%s) — %s", _blocks, (url or "")[:120])
 
 
+def note_source_down(host: str = "") -> None:
+    """Le site du portail en cours ne répond plus : on le quitte tout de suite."""
+    global _blocks
+    _blocks = max(_blocks, STOP_AFTER_BLOCKS)
+    logger.warning("Portail injoignable — abandon pour ce passage : %s", host)
+
+
 def blocks_seen() -> int:
     return _blocks
 

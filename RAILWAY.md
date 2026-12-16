@@ -232,9 +232,39 @@ Causes trouvées en rejouant la veille en local sur une vraie commune (Chaville)
   clic sur une ligne → fiche ouverte. Cache hors ligne : `veliora-crm-v17`.
 - Reste possible : appliquer le même langage (`.dx-*`) aux vues Prospects, Portails, Pipeline.
 
+## Passage 12 (2026-12-16) — « la veille s'est arrêtée » + qualité de collecte
+
+Constat dans les journaux Railway (3 h de veille) : après le premier passage ParuVendu, un cycle durait
+1 h 45 et ne rapportait rien — 276 tentatives sur `annoncesjaunes.fr` (nom de domaine introuvable), 253 sur
+`acheter-louer.fr` (délai dépassé), et 8 à 15 min perdues par portail qui refuse le serveur.
+
+- `crawler/host_health.py` (nouveau) : coupe-circuit par site. 2 échecs réseau (`CRAWL_HOST_FAILS_BEFORE_PAUSE`)
+  → site mis de côté 6 h (`CRAWL_HOST_PAUSE_SEC`), le portail en cours est quitté (`prudent.note_source_down`)
+  et mis en pause. Branché dans `crawler/browser.py::fetch_page`.
+- `ParuVenduAdapter` (`crawler/adapters.py`) : lecture dédiée — code postal/prix/surface (couche de données de
+  la page), ville (titre), agence nommée ou particulier (méta description), date de mise à jour.
+  L'ancienne lecture produisait des parasites (« tel:$1 », nom « bre de pièces »).
+- `LeSiteImmoAdapter` : agence lue dans le titre ; motif d'annonce strict (plus de pages de catégorie
+  enregistrées comme annonces).
+- `crawler/extractors.py::apply_structured_listing_data` : données schema.org publiées par les sites (commune,
+  code postal, rue, surface, prix, photo), pour tous les adaptateurs. `_drop_junk_contacts` : un téléphone
+  ou un nom douteux vaut « inconnu ».
+- `engine._url_names_target_city` : fonctionne même sans code postal d'agence.
+- Cartes : l'agence est lue sur la carte ParuVendu (logo « pro : … ») ; une carte n'est enregistrée que si sa
+  commune est prouvée (carte ou adresse de la fiche) — Ouest-France enregistrait des annonces hors zone.
+- Validé en local (Chaville, 8 min) : 49 annonces ParuVendu, toutes avec prix, surface, commune, code postal,
+  photo ; 48 identifiées comme agences avec leur nom, 1 sans agence. Aucune adresse inventée.
+- Tests : `tests/test_crawl_quality.py`.
+- **Téléphone ParuVendu** : le numéro est chiffré dans la page et affiché par leur script après clic
+  (protection anti-collecte). Décision : on ne le décode pas. Les annonces ParuVendu sont surtout des agences.
+- État des portails depuis un serveur (sans proxies résidentiels), testé le 16/12 : ParuVendu OK, LeSiteImmo OK ;
+  Ouest-France Immo et AVendreALouer 403 ; Superimmo 503 ; Maison&Appartement 502 ; Notaires 404 (adresse à
+  revoir) ; EtreProprio répond mais sans recherche par ville (liste nationale) ; BienIci = application
+  JavaScript, aucun lien. Leboncoin/PAP/SeLoger : proxies résidentiels obligatoires.
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 97 tests OK ; test_portal_inquiry ignoré sans pytest
+python -m unittest discover -s tests      # 107 tests OK ; test_portal_inquiry ignoré sans pytest
 ```
