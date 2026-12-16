@@ -361,9 +361,26 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 - Idée du client à étudier : départager les adresses candidates en comparant la photo extérieure de
   l'annonce avec des vues de rue (modèle de vision OVH ; images libres Panoramax plutôt que Google).
 
+## Passage 17 — départage des adresses par les vues de rue (16/12, NON POUSSÉ)
+
+- Passage 16 poussé sur `main` (commit ad55ac3), déploiement réussi à 20:00 UTC.
+- Demande : comparer la photo extérieure de l'annonce avec des vues de rue.
+- `crawler/address_match/street_view.py` (nouveau) : vues de rue **Panoramax** (licence ouverte, pas Google),
+  recadrées vers l'adresse visée (`facade_view`, vues à 360°) ; modèle de vision OVH
+  (`AI_VISION_MODEL`, défaut `Qwen2.5-VL-72B-Instruct`). `decide` compare 2 à 4 adresses candidates, deux
+  fois dans un ordre différent ; la réponse n'est gardée que si elle est identique et nette (≥ 75).
+- `queue.resolve_and_store_lead_address` appelle `refine_resolution` seulement quand aucune adresse n'est
+  retenue. Résultat : `precision = "vue_de_rue"`, confiance 65 → affiché « Rue estimée, à confirmer ».
+- Réglages : `STREET_VIEW_MATCH=off` pour couper, `STREET_VIEW_MAX_PER_DAY` (150). Actif seulement si une
+  clé OVH est configurée (`AI_API_KEY` / `OVH_API_KEY`) — **sans clé en production, rien ne se lance**.
+- Tests : `tests/test_street_view.py` (145 tests OK). Essai réel sur 6 maisons de Chaville : 1 reconnue
+  (la bonne), 5 sans réponse, 0 fausse. Essai optimiste et étroit : la « photo d'annonce » était une autre
+  vue de rue de la même maison. Non testé sur de vraies photos d'annonces.
+- Constat : `api-adresse.data.gouv.fr` coupe la connexion depuis le bac à sable (non vérifié en production).
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 137 tests OK ; test_portal_inquiry ignoré sans pytest
+python -m unittest discover -s tests      # 145 tests OK ; test_portal_inquiry ignoré sans pytest
 ```

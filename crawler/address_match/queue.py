@@ -124,6 +124,14 @@ def resolve_and_store_lead_address(lead_id: int, agency_id: str) -> dict:
     except Exception as exc:
         logger.warning("resolve_address lead %s: %s", lead_id, str(exc)[:160])
         return {"error": True, "reason": str(exc)[:200], "lead_id": lead_id}
+    # Plusieurs adresses possibles : la photo extérieure de l'annonce est comparée
+    # aux vues de rue de chacune (résultat « rue estimée, à confirmer »).
+    try:
+        from crawler.address_match.street_view import refine_resolution
+
+        refine_resolution(resolution, lead.get("listing_image_url"))
+    except Exception as exc:
+        logger.warning("vues de rue lead %s: %s", lead_id, str(exc)[:160])
     save_address_match(lead_id, agency_id, resolution)
     # Adresse réelle la plus précise (idéalement exacte) → table `leads` pour que
     # la carte place le marqueur au bon endroit au lieu du centroïde ville/CP.

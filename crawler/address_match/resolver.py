@@ -193,6 +193,7 @@ def resolve_address(
             "longitude": s.candidate.longitude,
             "parcelle": s.candidate.parcel,
             "raisons": s.reasons,
+            "dpe_identique": bool(s.candidate.raw.get("dpe_signature")),
         }
         for s in scored[:max_candidates]
     ]
