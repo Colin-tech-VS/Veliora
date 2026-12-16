@@ -5,14 +5,22 @@ from __future__ import annotations
 import os
 
 # === Sélection du fournisseur d'IA ===========================================
-# Valeurs supportées : groq (défaut), ollama, openai,
-# mistral, openrouter, anthropic. Pour les APIs hébergées, il suffit d'ajouter
-# AI_API_KEY=<clé> — le reste est auto-configuré.
-AI_PROVIDER = (os.getenv("AI_PROVIDER") or "groq").strip().lower()
+# Valeurs supportées : ovh (défaut — OVHcloud AI Endpoints, modèles ouverts
+# hébergés en France), ollama, mistral, openai, openrouter, together.
+# Pour les APIs hébergées, il suffit d'ajouter la clé — le reste est auto-configuré.
+DEFAULT_AI_PROVIDER = "ovh"
+AI_PROVIDER = (os.getenv("AI_PROVIDER") or DEFAULT_AI_PROVIDER).strip().lower()
 
-# Clé d'API du fournisseur hébergé choisi (groq, openai, mistral, openrouter…).
+# Clé d'API du fournisseur hébergé. Pour OVH, le nom officiel
+# OVH_AI_ENDPOINTS_ACCESS_TOKEN est aussi accepté.
 # Inutile pour Ollama (qui utilise OLLAMA_API_KEY si reverse-proxy auth).
-AI_API_KEY = os.getenv("AI_API_KEY", "").strip()
+AI_API_KEY = (
+    os.getenv("AI_API_KEY") or os.getenv("OVH_AI_ENDPOINTS_ACCESS_TOKEN") or ""
+).strip()
+
+# Modèle de secours si le modèle principal est indisponible ou saturé
+# (laisse vide pour le secours prévu par le fournisseur).
+AI_FALLBACK_MODEL = os.getenv("AI_FALLBACK_MODEL", "").strip()
 
 # Modèle préféré du fournisseur (laisse vide pour le défaut sain de chaque provider).
 AI_MODEL = os.getenv("AI_MODEL", "").strip()

@@ -300,9 +300,28 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 - **Consigne du client : ne rien pousser avant son accord** (un push redémarre l'appli et coupe la veille
   en cours ; elle repart seule au démarrage). Commit local uniquement.
 
+## Passage 14 — assistant IA : OVHcloud AI Endpoints à la place de Groq (16/12, NON POUSSÉ)
+
+- Demande : remplacer Groq par un modèle ouvert servi par l'API OVH, bien adapté au site.
+- `crm/ai/config.py` : `DEFAULT_AI_PROVIDER = "ovh"` ; clé lue dans `AI_API_KEY` ou
+  `OVH_AI_ENDPOINTS_ACCESS_TOKEN` ; `AI_FALLBACK_MODEL`.
+- `crm/ai/providers/openai_compat.py` : fournisseur `ovh` (base
+  `https://oai.endpoints.kepler.ai.cloud.ovh.net/v1`), modèle `Mistral-Small-3.2-24B-Instruct-2506`
+  (français, rapide, 131 000 jetons de contexte), secours `Meta-Llama-3_3-70B-Instruct` sur 429 / 404 / 5xx /
+  réseau, uniquement tant qu'aucun texte n'a été affiché. Une clé refusée (401/403) n'est pas réessayée.
+  Groq reste déclaré pour ne pas couper une installation encore réglée sur `AI_PROVIDER=groq`.
+- `crm/ai/context.py` : chaque annonce transmise à l'assistant porte surface, €/m² calculé, vendeur,
+  présence d'un téléphone, écart au marché ; nouvelle section « Données — règles absolues » (ne rien
+  inventer, écran « Accueil », veille automatique).
+- `crawler/ai_discovery.py` suit le même fournisseur par défaut.
+- Tests : `tests/test_ai_ovh.py` (125 tests OK). **Non vérifié avec une vraie clé OVH** : l'appel anonyme
+  depuis le bac à sable est limité (HTTP 429) ; la liste des modèles a été lue en direct le 16/12.
+- **À faire par le client dans Railway** : `AI_PROVIDER=ovh` et `AI_API_KEY=<jeton OVH>`. Tant que
+  `AI_PROVIDER=groq` y est défini, l'assistant reste sur Groq.
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 113 tests OK ; test_portal_inquiry ignoré sans pytest
+python -m unittest discover -s tests      # 125 tests OK ; test_portal_inquiry ignoré sans pytest
 ```

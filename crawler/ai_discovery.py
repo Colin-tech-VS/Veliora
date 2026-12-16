@@ -72,18 +72,18 @@ def ai_extract_listing_urls(
     *,
     limit: int = 40,
 ) -> list[str]:
-    """Demande au LLM configuré (Groq, etc.) les URLs de fiches annonces visibles."""
+    """Demande au LLM configuré (OVHcloud AI Endpoints, etc.) les URLs de fiches annonces visibles."""
     if not ai_discovery_enabled() or not html:
         return []
 
-    from crm.ai.config import AI_API_KEY, AI_BASE_URL, AI_MODEL, AI_PROVIDER
+    from crm.ai.config import AI_API_KEY, AI_BASE_URL, AI_MODEL, AI_PROVIDER, DEFAULT_AI_PROVIDER
     from crm.ai.providers.openai_compat import _PROVIDERS
 
     if not AI_API_KEY.strip():
         return []
 
-    provider = (AI_PROVIDER or "groq").strip().lower()
-    meta = _PROVIDERS.get(provider) or _PROVIDERS["groq"]
+    provider = (AI_PROVIDER or DEFAULT_AI_PROVIDER).strip().lower()
+    meta = _PROVIDERS.get(provider) or _PROVIDERS[DEFAULT_AI_PROVIDER]
     base = (AI_BASE_URL or meta["base_url"]).rstrip("/")
     model = (AI_MODEL or meta["default_model"]).strip()
     compact = _compact_html(html, page_url)

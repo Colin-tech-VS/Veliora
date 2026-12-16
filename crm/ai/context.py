@@ -82,10 +82,54 @@ def _lead_index_line(lead: dict) -> str:
     if lead.get("city"):
         bits.append(str(lead.get("city")))
     bits.append(_fmt_price(lead))
+    bits.extend(_lead_facts(lead))
     score = lead.get("mandate_score") or 0
     if score:
         bits.append(f"SM{score}")
     return " · ".join(bits)
+
+
+def _price_per_m2(lead: dict) -> int | None:
+    """Prix au m² calculé (vente uniquement) — même calcul que sur la fiche."""
+    if (lead.get("transaction_type") or "vente").lower() == "location":
+        return None
+    try:
+        price = float(lead.get("price") or 0)
+        surface = float(lead.get("surface") or 0)
+    except (TypeError, ValueError):
+        return None
+    if price <= 0 or surface < 5:
+        return None
+    return int(round(price / surface))
+
+
+def _lead_facts(lead: dict) -> list[str]:
+    """Données vérifiables de l'annonce : surface, €/m², vendeur, contact, écart au marché.
+
+    Uniquement ce qui est en base : l'assistant ne doit rien avoir à deviner.
+    """
+    bits: list[str] = []
+    if lead.get("surface"):
+        bits.append(f"{_fmt_int(lead.get('surface'))} m²")
+    ppm2 = _price_per_m2(lead)
+    if ppm2:
+        bits.append(f"{_fmt_int(ppm2)} €/m²")
+    seller = (lead.get("type") or lead.get("listing_type") or "").strip().lower()
+    agency = (lead.get("agency_name") or "").strip()
+    if seller.startswith("partic"):
+        bits.append("particulier")
+    elif agency:
+        bits.append(f"agence {agency[:30]}")
+    elif seller:
+        bits.append(seller[:20])
+    bits.append("tél. oui" if (lead.get("phone") or "").strip() else "tél. non")
+    delta = lead.get("dvf_delta_pct")
+    try:
+        if delta is not None:
+            bits.append(f"marché {float(delta):+.0f} %")
+    except (TypeError, ValueError):
+        pass
+    return bits
 
 
 # Plafond du nombre d'annonces décrites dans le prompt (garde le contexte borné
@@ -185,6 +229,21 @@ def build_system_prompt(agency_id: str, *, user_first_name: str | None = None) -
         "- Ton professionnel et chaleureux ; va droit au but."
     )
     lines.append("")
+    lines.append("## Données — règles absolues")
+    lines.append(
+        "- Tu ne cites que ce qui figure dans ce contexte. Une information absente "
+        "(téléphone, e-mail, rue, surface, prix) se dit « non renseigné » — "
+        "**tu n'inventes jamais** une rue, un numéro, un nom ou un prix.\n"
+        "- Le **prix au m²** est déjà calculé (prix ÷ surface) ; « marché +14 % » = écart "
+        "avec les ventes réelles du secteur (DVF) : positif = au-dessus du marché, négatif = en dessous.\n"
+        "- « tél. oui / tél. non » indique seulement si un numéro est enregistré sur la fiche ; "
+        "le numéro lui-même se lit sur la fiche.\n"
+        "- L'écran d'ouverture du CRM s'appelle **Accueil** (liste d'appels du jour) ; "
+        "les autres écrans : Prospects, Portails, Pipeline, Clients, Mandats.\n"
+        "- La veille est automatique sur la ville de l'agence : ne demande jamais à "
+        "l'utilisateur de coller des adresses de portails."
+    )
+    lines.append("")
     lines.append("## Lexique Veliora — ne jamais confondre")
     lines.append(
         "| Concept CRM | Qui c'est | Où dans les données | Identifiant dans tes réponses |\n"
@@ -259,7 +318,7 @@ def build_system_prompt(agency_id: str, *, user_first_name: str | None = None) -
         )
         lines.append(
             "Chaque ligne = **prospect** crawlé (pas un client acheteur). "
-            "Référence : #id · titre · ville · prix · SM. Pour une liste dans le chat : max 10 lignes + `[[VOIR_TOUT_PROSPECTS]]`."
+            "Référence : #id · titre · ville · prix · surface · €/m² · vendeur · tél. · écart marché · SM. Pour une liste dans le chat : max 10 lignes + `[[VOIR_TOUT_PROSPECTS]]`."
         )
         for lead in index_leads:
             lines.append("- " + _lead_index_line(lead))

@@ -25,6 +25,7 @@ import requests
 from crm.ai.config import (
     AI_API_KEY,
     AI_BASE_URL,
+    AI_FALLBACK_MODEL,
     AI_MODEL,
     OLLAMA_NUM_PREDICT,
     OLLAMA_STREAM_TIMEOUT,
@@ -37,6 +38,18 @@ logger = logging.getLogger(__name__)
 
 # Métadonnées par fournisseur : URL par défaut, modèle par défaut, lien doc clé.
 _PROVIDERS: dict[str, dict[str, str]] = {
+    # OVHcloud AI Endpoints — modèles ouverts (Mistral, Llama, Qwen…) hébergés en
+    # France, API compatible OpenAI. Mistral Small : français natif, rapide,
+    # 131 000 jetons de contexte (l'index des annonces tient largement).
+    "ovh": {
+        "base_url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+        "default_model": "Mistral-Small-3.2-24B-Instruct-2506",
+        "fallback_model": "Meta-Llama-3_3-70B-Instruct",
+        "key_url": "https://endpoints.ai.cloud.ovh.net/",
+        "label": "OVHcloud AI Endpoints",
+    },
+    # Ancien fournisseur — conservé uniquement pour ne pas couper une
+    # installation encore configurée avec AI_PROVIDER=groq.
     "groq": {
         "base_url": "https://api.groq.com/openai/v1",
         "default_model": "llama-3.3-70b-versatile",
@@ -70,6 +83,10 @@ _PROVIDERS: dict[str, dict[str, str]] = {
 }
 
 
+class _RetryableModelError(AIProviderError):
+    """Échec qui justifie d'essayer le modèle de secours (saturation, panne)."""
+
+
 class OpenAICompatProvider(AIProvider):
     def __init__(self, name: str):
         if name not in _PROVIDERS:
@@ -78,6 +95,8 @@ class OpenAICompatProvider(AIProvider):
         meta = _PROVIDERS[name]
         self._base_url = (AI_BASE_URL or meta["base_url"]).rstrip("/")
         self._default_model = AI_MODEL or meta["default_model"]
+        fallback = AI_FALLBACK_MODEL or meta.get("fallback_model", "")
+        self._fallback_model = fallback if fallback != self._default_model else ""
         self._label = meta["label"]
         self._key_url = meta["key_url"]
 
@@ -85,8 +104,8 @@ class OpenAICompatProvider(AIProvider):
         if not AI_API_KEY:
             raise AIProviderError(
                 f"{self._label} : variable d'environnement AI_API_KEY manquante. "
-                f"Génère une clé sur {self._key_url} puis "
-                f"`scalingo env-set AI_API_KEY=<clé>`."
+                f"Créez une clé sur {self._key_url} puis ajoutez-la dans les "
+                f"variables de l'hébergement (AI_API_KEY)."
             )
 
     def _auth_headers(self) -> dict[str, str]:
@@ -179,8 +198,41 @@ class OpenAICompatProvider(AIProvider):
         temperature: float | None = None,
         num_predict: int | None = None,
     ) -> Generator[dict[str, Any], None, None]:
+        """Streame la réponse ; bascule sur le modèle de secours si le principal
+        est indisponible ou saturé, tant qu'aucun texte n'a été envoyé."""
         self._ensure_key()
         chosen = (model or self._default_model).strip()
+        candidates = [chosen]
+        if self._fallback_model and self._fallback_model != chosen:
+            candidates.append(self._fallback_model)
+
+        last_error: AIProviderError | None = None
+        for index, name in enumerate(candidates):
+            sent_text = False
+            try:
+                for chunk in self._stream_once(
+                    messages, name, temperature=temperature, num_predict=num_predict
+                ):
+                    if (chunk.get("message") or {}).get("content"):
+                        sent_text = True
+                    yield chunk
+                return
+            except _RetryableModelError as exc:
+                last_error = exc
+                if sent_text or index == len(candidates) - 1:
+                    raise AIProviderError(str(exc)) from exc
+                logger.warning("%s : %s — bascule sur %s", self._label, exc, candidates[index + 1])
+        if last_error:
+            raise AIProviderError(str(last_error))
+
+    def _stream_once(
+        self,
+        messages: list[dict[str, str]],
+        chosen: str,
+        *,
+        temperature: float | None,
+        num_predict: int | None,
+    ) -> Generator[dict[str, Any], None, None]:
         payload = {
             "model": chosen,
             "messages": messages,
@@ -203,50 +255,50 @@ class OpenAICompatProvider(AIProvider):
                 },
                 json=payload,
                 stream=True,
-                timeout=OLLAMA_STREAM_TIMEOUT,
+                timeout=(10, OLLAMA_STREAM_TIMEOUT),
             )
         except requests.RequestException as exc:
-            raise AIProviderError(
+            raise _RetryableModelError(
                 f"{self._label} injoignable sur {self._base_url} : {exc}"
             ) from exc
 
-        if resp.status_code in (401, 403):
+        if not resp.ok:
+            status = resp.status_code
+            body = ""
             try:
-                resp.close()
+                body = (resp.text or "")[:300]
             except Exception:
                 pass
-            raise AIProviderError(
-                f"{self._label} refuse la requête (HTTP {resp.status_code}). "
-                f"Clé AI_API_KEY invalide ou révoquée. "
-                f"Crée une nouvelle clé sur {self._key_url}."
-            )
-        if resp.status_code == 429:
-            body = ""
-            try:
-                body = resp.text[:200]
             finally:
                 try:
                     resp.close()
                 except Exception:
                     pass
+            if status in (401, 403):
+                raise AIProviderError(
+                    f"{self._label} refuse la requête (HTTP {status}). "
+                    f"Clé AI_API_KEY invalide ou révoquée. "
+                    f"Créez une nouvelle clé sur {self._key_url}."
+                )
+            if status == 429:
+                raise _RetryableModelError(
+                    f"{self._label} : trop de demandes en même temps (HTTP 429). "
+                    "Réessayez dans une minute."
+                )
+            if status == 404 or status >= 500:
+                raise _RetryableModelError(
+                    f"{self._label} : modèle {chosen} indisponible (HTTP {status})."
+                )
             raise AIProviderError(
-                f"{self._label} : quota atteint (HTTP 429). {body or 'Réessayez dans quelques minutes.'}"
-            )
-        if not resp.ok:
-            body = ""
-            try:
-                body = resp.text[:300]
-            finally:
-                try:
-                    resp.close()
-                except Exception:
-                    pass
-            raise AIProviderError(
-                f"{self._label} HTTP {resp.status_code} ({chosen}) : {body or 'erreur inconnue'}"
+                f"{self._label} HTTP {status} ({chosen}) : {body or 'erreur inconnue'}"
             )
 
         try:
             yield from self._iter_sse(resp)
+        except requests.RequestException as exc:
+            raise _RetryableModelError(
+                f"{self._label} : la réponse a été interrompue ({exc})."
+            ) from exc
         finally:
             try:
                 resp.close()
@@ -285,6 +337,8 @@ class OpenAICompatProvider(AIProvider):
                 # Certains chunks ne contiennent que des `usage` ou metadata.
                 continue
             delta = (choices[0] or {}).get("delta") or {}
+            # Les modèles « à raisonnement » envoient leur brouillon dans
+            # `reasoning_content` : on ne montre que la réponse finale.
             piece = delta.get("content") or ""
             finish = choices[0].get("finish_reason")
             yield {"message": {"content": piece}, "done": bool(finish)}

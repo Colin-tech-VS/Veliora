@@ -13,7 +13,7 @@ class AIProviderError(RuntimeError):
 class AIProvider(ABC):
     """Contrat minimal qu'un fournisseur d'IA doit respecter."""
 
-    #: Identifiant court (`ollama`, `groq`, `mistral`…). Renvoyé dans /health.
+    #: Identifiant court (`ovh`, `ollama`, `mistral`…). Renvoyé dans /health.
     name: str = "abstract"
 
     @abstractmethod

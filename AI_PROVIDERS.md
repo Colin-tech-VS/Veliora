@@ -1,5 +1,12 @@
 # Choisir un fournisseur d'IA pour Veliora
 
+> **Mise à jour (décembre 2026) — fournisseur par défaut : OVHcloud AI Endpoints.**
+> Modèles ouverts (Mistral, Llama, Qwen…) hébergés en France, API compatible OpenAI.
+> Variables : `AI_PROVIDER=ovh`, `AI_API_KEY=<jeton OVH>` (ou `OVH_AI_ENDPOINTS_ACCESS_TOKEN`).
+> Modèle par défaut `Mistral-Small-3.2-24B-Instruct-2506`, secours automatique
+> `Meta-Llama-3_3-70B-Instruct` si le principal est saturé ou en panne.
+> Groq n'est plus recommandé ; la section ci-dessous est conservée pour mémoire.
+
 Veliora supporte plusieurs fournisseurs interchangeables. Le choix se fait
 via la variable d'environnement `AI_PROVIDER`. L'onglet « Assistant IA »
 fonctionne strictement de la même façon, peu importe le provider derrière.

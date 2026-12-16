@@ -10,6 +10,8 @@ from __future__ import annotations
 from crm.ai.config import AI_PROVIDER
 from crm.ai.providers.base import AIProvider, AIProviderError
 
+OPENAI_COMPAT_PROVIDERS = {"ovh", "groq", "openai", "mistral", "openrouter", "together"}
+
 
 def get_provider() -> AIProvider:
     """Renvoie l'instance du fournisseur configuré."""
@@ -18,7 +20,7 @@ def get_provider() -> AIProvider:
         from crm.ai.providers.ollama_provider import OllamaProvider
 
         return OllamaProvider()
-    if name in {"groq", "openai", "mistral", "openrouter", "together"}:
+    if name in OPENAI_COMPAT_PROVIDERS:
         from crm.ai.providers.openai_compat import OpenAICompatProvider
 
         return OpenAICompatProvider(name)

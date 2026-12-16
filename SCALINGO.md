@@ -162,7 +162,7 @@ Voir [DECODO.md](DECODO.md).
 | `CRAWL_INCLUDE_CATALOG_IN_AUTO` | `true` | ORPI, Nestenn, Acheter-Louer… en veille |
 | `CRAWL_INCLUDE_CUSTOM_IN_AUTO` | `true` | URLs perso en veille |
 | `SITE_WIDE_CRAWL_ENABLED` | `true` | Exploration BFS sites agences |
-| `CRAWL_AI_DISCOVERY` | `auto` | IA liens si `AI_API_KEY` (Groq gratuit) configurée |
+| `CRAWL_AI_DISCOVERY` | `auto` | IA liens si `AI_API_KEY` (OVHcloud AI Endpoints) configurée |
 | `MAX_SOURCES_PER_AGENCY` | `30` | Limite portails par agence |
 
 #### Veille automatique
