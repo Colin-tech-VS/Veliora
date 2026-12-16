@@ -377,6 +377,9 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   (la bonne), 5 sans réponse, 0 fausse. Essai optimiste et étroit : la « photo d'annonce » était une autre
   vue de rue de la même maison. Non testé sur de vraies photos d'annonces.
 - Constat : `api-adresse.data.gouv.fr` coupe la connexion depuis le bac à sable (non vérifié en production).
+- **Mis en ligne le 16/12 à 20:13 UTC** (commit be0f3b5 sur `main`). Variables Railway réglées à la demande
+  du client : `AI_PROVIDER=ovh` et `AI_API_KEY` (clé OVH, jamais affichée). Logs : `provider=ovh`, clé
+  présente, veille redémarrée. Reste à confirmer par le client : l'assistant répond dans le CRM.
 
 ## Tester en local
 
