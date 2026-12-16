@@ -262,6 +262,20 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   revoir) ; EtreProprio répond mais sans recherche par ville (liste nationale) ; BienIci = application
   JavaScript, aucun lien. Leboncoin/PAP/SeLoger : proxies résidentiels obligatoires.
 
+## Passage 13 — site public : présentation de l'Accueil (16/12, NON POUSSÉ)
+
+- Demande : le site public doit expliquer le fonctionnement du tableau de bord et ses avantages.
+- `vitrine/index.html` : nouvelle section `#accueil` (entre « Comment ça marche » et « Produit ») — aperçu
+  fidèle de l'Accueil (phrase du jour, 3 chiffres, état de la veille, priorité n°1, lignes avec €/m²) et
+  6 avantages. Styles `.hx-dash*` à la fin de `vitrine/assets/css/veliora-2026.css` (`?v=4` sur toutes les pages).
+- Textes remis à jour (index, offre, legal) : « Briefing » → « Accueil », « collez vos URLs » → « indiquez
+  votre ville, la veille démarre seule », « ~5 min » → « plusieurs fois par jour ».
+- Vérifié : captures 390 px et 1440 px, pas de débordement, pas d'erreur JS ; suite de tests OK.
+- **À décider par le client** : la bande des portails cite encore Leboncoin, PAP, SeLoger (inactifs sans
+  proxies résidentiels). Non modifié.
+- **Consigne du client : ne rien pousser avant son accord** (un push redémarre l'appli et coupe la veille
+  en cours ; elle repart seule au démarrage). Commit local uniquement.
+
 ## Tester en local
 
 ```bash
