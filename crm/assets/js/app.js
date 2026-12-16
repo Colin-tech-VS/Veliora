@@ -3397,13 +3397,33 @@ function setupDrawer() {
     }
     if (e.target.closest("#drawer-journey-affaire")) {
       e.preventDefault();
+      const takeBtn = e.target.closest("#drawer-journey-affaire");
+      const alreadyStarted = /Continuer/.test(takeBtn.textContent || "");
+      const agentId = state.user?.id;
+      // « Prendre en charge » attribue vraiment l'annonce à l'agent connecté :
+      // elle apparaît aussitôt dans son pipeline, sans étape manuelle de plus.
+      if (!alreadyStarted && agentId && lead?.id) {
+        takeBtn.disabled = true;
+        api(`/leads/${lead.id}/assign`, { method: "POST", body: JSON.stringify({ agent_id: agentId }) })
+          .then((out) => {
+            if (!out || out.ok === false) throw new Error(out?.error || "échec");
+            closeDrawer();
+            switchView("pipeline");
+            showToast("Annonce prise en charge — elle est dans votre pipeline.", "success", 4000);
+          })
+          .catch(() => {
+            closeDrawer();
+            switchView("transactions");
+            showToast(
+              "Retrouvez cette annonce dans Affaires : prenez-la en charge puis suivez chaque étape.",
+              "info",
+              5000,
+            );
+          });
+        return;
+      }
       closeDrawer();
       switchView("transactions");
-      showToast(
-        "Retrouvez cette annonce dans Affaires : prenez-la en charge puis suivez chaque étape.",
-        "info",
-        5000,
-      );
       return;
     }
     if (e.target.closest("#drawer-journey-mandat")) {

@@ -51,8 +51,6 @@
       el.textContent = String(maxSrc);
     });
 
-    const demo = document.getElementById("demo-cta");
-    if (demo && cfg.demo_url) demo.href = cfg.demo_url;
 
     initRoi(ht);
   }

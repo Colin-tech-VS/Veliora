@@ -41,7 +41,7 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <link rel="stylesheet" href="/crm/assets/css/veliora-brand.css?v=3">
   <link rel="stylesheet" href="/vitrine/assets/css/vitrine.css?v=52">
-  <link rel="stylesheet" href="/vitrine/assets/css/veliora-2026.css?v=4">
+  <link rel="stylesheet" href="/vitrine/assets/css/veliora-2026.css?v=5">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -337,6 +337,27 @@
       </div>
     </section>
 
+    <!-- Démo vidéo du CRM -->
+    <section class="hx-section v-reveal" id="demo" aria-labelledby="demo-title" style="padding-top:0">
+      <div class="hx-wrap">
+        <div class="hx-head">
+          <p class="hx-kicker">Démo · 1 min 30</p>
+          <h2 id="demo-title">Une matinée avec Veliora, <span class="hx-accent">en vidéo.</span></h2>
+          <p>Suivez Claire, négociatrice à Chaville : elle ouvre son Accueil, appelle le bon vendeur, prend l’annonce en charge et interroge l’assistant.</p>
+        </div>
+        <figure class="hx-video">
+          <video controls playsinline preload="none" poster="/vitrine/assets/video/demo-crm.jpg" width="1280" height="720" aria-describedby="demo-note">
+            <source src="/vitrine/assets/video/demo-crm.mp4" type="video/mp4">
+            <track kind="subtitles" srclang="fr" label="Français" src="/vitrine/assets/video/demo-crm.vtt" default>
+          </video>
+          <figcaption id="demo-note">Enregistrement du vrai CRM, avec des annonces et des vendeurs fictifs. Voix de synthèse, sous-titres disponibles.</figcaption>
+        </figure>
+        <div class="hx-video-cta">
+          <a href="/crm/auth?tab=register" class="v-btn v-btn-primary v-btn-lg">Créer mon espace agence <span class="hx-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
     <!-- L'Accueil du CRM -->
     <section class="hx-section v-reveal" id="accueil" aria-labelledby="accueil-title" style="padding-top:0">
       <div class="hx-wrap">
@@ -583,8 +604,8 @@
           <p class="hx-kicker">Support</p>
           <h3>On configure votre premier secteur avec vous.</h3>
           <p>Réponse visée sous <strong id="sla-hours">24</strong> h ouvrées · <a id="support-email-link" href="mailto:support@veliora.fr">support@veliora.fr</a></p>
-          <p>Pas encore abonné ? Une démo de 20 minutes pour parcourir votre marché et vos portails ensemble.</p>
-          <a href="mailto:support@veliora.fr" id="demo-cta" class="v-btn v-btn-primary">Réserver une démo</a>
+          <p>Pas encore abonné ? Regardez la démo : une matinée type dans le CRM, en une minute trente.</p>
+          <a href="#demo" class="v-btn v-btn-primary">Voir la démo vidéo</a>
         </article>
       </div>
     </section>
@@ -677,7 +698,7 @@
   </footer>
 
   <script src="/vitrine/assets/js/vitrine-nav.js?v=1" defer></script>
-  <script src="/vitrine/assets/js/vitrine.js?v=9" defer></script>
+  <script src="/vitrine/assets/js/vitrine.js?v=10" defer></script>
   <script src="/vitrine/assets/js/home.js?v=2" defer></script>
 </body>
 </html>

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "accueil",
+  "text": "Huit heures quarante-cinq. Claire, négociatrice à Chaville, ouvre Veliora. Une phrase lui résume sa journée : qui appeler, et combien de nouvelles annonces sont arrivées.",
+  "dur": 10.29
+ },
+ {
+  "id": "liste",
+  "text": "Juste en dessous, sa liste d'appels, classée par Score Mandat. Sur chaque ligne : le prix, la surface, et le prix au mètre carré, déjà calculé.",
+  "dur": 9.81
+ },
+ {
+  "id": "fiche",
+  "text": "Elle ouvre la première fiche. Une maison vendue par un particulier, affichée au-dessus du marché. Veliora compare le prix aux ventes réelles du quartier, et lui donne la marge de négociation.",
+  "dur": 10.97
+ },
+ {
+  "id": "charge",
+  "text": "Le téléphone du vendeur est là. Claire appelle, puis prend l'annonce en charge, en un clic.",
+  "dur": 6.12
+ },
+ {
+  "id": "pipeline",
+  "text": "L'affaire arrive dans son pipeline. De l'appel jusqu'au mandat, chaque étape est tracée.",
+  "dur": 5.23
+ },
+ {
+  "id": "assistant",
+  "text": "Un doute ? Elle demande à l'assistant qui appeler en premier. Il répond à partir de ses propres annonces, sans rien inventer.",
+  "dur": 7.62
+ },
+ {
+  "id": "prospects",
+  "text": "Et pendant ce temps, la veille continue toute seule. Les nouvelles annonces de son secteur arrivent dans Prospects, plusieurs fois par jour.",
+  "dur": 7.2
+ },
+ {
+  "id": "fin",
+  "text": "Veliora. Moins de temps à trier les portails, plus de temps avec les bons vendeurs.",
+  "dur": 5.23
+ }
+]

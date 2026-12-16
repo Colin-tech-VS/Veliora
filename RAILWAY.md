@@ -381,6 +381,23 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   du client : `AI_PROVIDER=ovh` et `AI_API_KEY` (clé OVH, jamais affichée). Logs : `provider=ovh`, clé
   présente, veille redémarrée. Reste à confirmer par le client : l'assistant répond dans le CRM.
 
+## Passage 18 — Démo vidéo sur le site public (non poussé)
+
+- Demande : plus de `mailto` pour la démo, une vraie vidéo d'utilisation du CRM avec mise en situation et voix.
+- `vitrine/assets/video/demo-crm.mp4` (1 min 26, 1280×720, 3,3 Mo) + `.vtt` (sous-titres) + `.jpg` (affiche).
+  C'est un **enregistrement d'écran du vrai CRM** (données fictives, agence « Agence des Coteaux », Claire),
+  voix de synthèse française (Piper, voix `fr_FR-siwis`). **Pas de personne filmée** : impossible avec nos outils.
+- Site : nouvelle section `#demo` dans `vitrine/index.html` (avant `#accueil`) ; boutons « Réserver une démo »
+  (mailto) et « Démo 20 min » remplacés par « Voir la démo vidéo » (`#demo`, `/#demo`). `DEMO_BOOKING_URL`
+  n'est plus utilisé par le site. `app.py` : types `video/mp4` et `text/vtt` (lecture partielle 206 vérifiée).
+- CRM : le bouton « ▶ Prendre en charge cette annonce » de la fiche **attribue vraiment** l'annonce à l'agent
+  connecté (`POST /api/leads/<id>/assign`) et ouvre le pipeline ; avant, il renvoyait seulement vers Affaires.
+- Versions : `veliora-2026.css?v=5`, `vitrine.js?v=10`, `app.js?v=99`, cache SW `veliora-crm-v22`.
+- Refaire la vidéo : `tools/demo-video/` (`record.js` Playwright, `seed.py` données fictives, `narration.json`),
+  puis montage ffmpeg (voix placée au début de chaque scène). Lancer le CRM local avec `CRAWL_ON_SIGNUP=false`.
+- Tests : 145 OK. Vérifié : section sans débordement à 390 et 1440 px, aucune erreur JS.
+  Non vérifié : lecture réelle sur iPhone (le navigateur de test ne lit pas le H.264).
+
 ## Tester en local
 
 ```bash

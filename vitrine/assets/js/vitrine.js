@@ -119,10 +119,6 @@
         mail.href = `mailto:${cfg.support_email}`;
         mail.textContent = cfg.support_email;
       }
-      ["demo-cta", "demo-cta-pilot"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el && cfg.demo_url) el.href = cfg.demo_url;
-      });
 
       const ht = cfg.subscription_amount_ht || cfg.subscription_amount_eur || 500;
       const ttc = cfg.subscription_amount_ttc || Math.round(ht * 1.2);

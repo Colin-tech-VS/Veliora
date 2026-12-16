@@ -577,6 +577,10 @@ def _static_mimetype(filename: str) -> str | None:
         return "text/css"
     if filename.endswith(".webmanifest"):
         return "application/manifest+json"
+    if filename.endswith(".mp4"):
+        return "video/mp4"
+    if filename.endswith(".vtt"):
+        return "text/vtt"
     return None
 
 

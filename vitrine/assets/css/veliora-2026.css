@@ -933,3 +933,10 @@ body.vitrine {
 .hx-dash-points p { font-size: 0.9rem; line-height: 1.55; color: var(--v-ink-soft); margin: 0; }
 @media (max-width: 900px) { .hx-dash { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .hx-dash-points { grid-template-columns: minmax(0, 1fr); } }
+
+/* ─── Démo vidéo du CRM ─── */
+.hx-video { margin: 0 auto; max-width: 1040px; }
+.hx-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--v-ink); border: 1px solid var(--v-border); border-radius: 20px; box-shadow: var(--v-shadow-lg); }
+.hx-video figcaption { margin-top: 0.8rem; font-size: 0.85rem; color: var(--v-muted); text-align: center; }
+.hx-video-cta { display: flex; justify-content: center; margin-top: 1.6rem; }
+@media (max-width: 640px) { .hx-video video { border-radius: 14px; } }
