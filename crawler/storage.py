@@ -907,6 +907,18 @@ def ensure_leads_performance_indexes(conn) -> None:
         logger.debug("ensure_leads_performance_indexes ignoré", exc_info=True)
 
 
+def _purge_invented_streets() -> None:
+    try:
+        from crawler.address_quality import purge_invented_streets
+
+        with get_connection() as conn:
+            n = purge_invented_streets(conn)
+        if n:
+            logger.info("Adresses inventées effacées : %s prospect(s)", n)
+    except Exception:
+        logger.exception("purge des adresses inventées")
+
+
 def init_db() -> None:
     """Initialise SQLite (local) ou Supabase PostgreSQL (DATABASE_URL)."""
     if is_postgres():
@@ -952,6 +964,7 @@ def init_db() -> None:
                 prune_crawl_logs()
             except Exception:
                 logger.debug("prune_crawl_logs (deferred) ignoré", exc_info=True)
+            _purge_invented_streets()
 
         threading.Thread(
             target=_deferred_postgres_init,
@@ -961,6 +974,7 @@ def init_db() -> None:
         logger.info("Base Supabase Veliora prête (init lourde en arrière-plan)")
         return
     _init_sqlite()
+    _purge_invented_streets()
     try:
         from crm.maps.service import ensure_map_schema
         from crm.leads.images import ensure_lead_image_schema

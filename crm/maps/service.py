@@ -424,12 +424,8 @@ def _best_street_from_coords(
     postcode: str | None,
     city: str | None,
 ) -> str | None:
-    from crawler.address_quality import extract_street_from_ban_label, mark_approximate_street
-
-    label = _reverse_geocode_ban(lat, lng)
-    street = extract_street_from_ban_label(label, city, postcode)
-    if street:
-        return mark_approximate_street(street)
+    """Ne déduit plus de rue depuis des coordonnées : celles-ci viennent souvent du
+    centre de la commune, la rue obtenue serait inventée."""
     return None
 
 

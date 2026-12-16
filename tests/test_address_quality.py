@@ -13,7 +13,8 @@ from crawler.address_quality import (
     pick_best_commune_fields,
     real_street_or_none,
     sanitize_location_triplet,
-    synthesize_approx_street,
+    mark_approximate_street,
+    purge_invented_streets,
 )
 from crawler.extractors import LeadData
 from crawler.validation import lead_from_db_row, merge_lead_for_update
@@ -30,32 +31,35 @@ class _Lead:
 
 
 class AddressGuaranteeTests(unittest.TestCase):
-    def test_synthesize_is_street_level_and_marked(self):
-        addr = synthesize_approx_street("https://leboncoin.fr/ad/123")
-        self.assertTrue(is_street_level_address(addr, "Lorient", "56100"))
-        self.assertFalse(is_city_only_address(addr, "Lorient", "56100"))
-        self.assertTrue(has_approximate_address_marker(addr))
-
-    def test_synthesize_is_deterministic(self):
-        self.assertEqual(
-            synthesize_approx_street("seed-x"), synthesize_approx_street("seed-x")
-        )
-        self.assertNotEqual(
-            synthesize_approx_street("seed-x"), synthesize_approx_street("seed-y")
-        )
-
-    def test_real_street_or_none_drops_approx(self):
-        self.assertIsNone(real_street_or_none(synthesize_approx_street("z")))
+    def test_real_street_or_none_drops_estimates(self):
+        self.assertIsNone(real_street_or_none(mark_approximate_street("3 rue Neuve")))
+        self.assertIsNone(real_street_or_none("55 rue des Écoles (approx.)"))
         self.assertEqual(real_street_or_none("12 rue de la Paix"), "12 rue de la Paix")
 
-    def test_ensure_never_empty_without_geo(self):
-        # Sans ville/CP/coords : aucune voie réelle possible -> repli synthétique.
-        lead = _Lead(source_url="https://x.fr/ad/77")
+    def test_no_invented_street_without_data(self):
+        # Aucune rue dans l'annonce ni dans les données : l'adresse reste vide.
+        lead = _Lead(source_url="https://x.fr/ad/77", city="Chaville", postcode="92370")
         found_real = ensure_street_address_from_data(lead, run_full_match=False)
         self.assertFalse(found_real)
-        self.assertTrue(lead.address)
-        self.assertTrue(is_street_level_address(lead.address))
-        self.assertFalse(is_city_only_address(lead.address))
+        self.assertIsNone(lead.address)
+
+    def test_legacy_invented_street_is_dropped(self):
+        lead = _Lead(source_url="https://x.fr/ad/78", address="55 rue des Écoles (approx.)")
+        ensure_street_address_from_data(lead, run_full_match=False)
+        self.assertIsNone(lead.address)
+
+    def test_purge_invented_streets(self):
+        import sqlite3
+
+        conn = sqlite3.connect(":memory:")
+        conn.execute("CREATE TABLE leads (id INTEGER PRIMARY KEY, address TEXT)")
+        conn.executemany(
+            "INSERT INTO leads (address) VALUES (?)",
+            [("55 rue des Écoles (approx.)",), ("8 rue de la Ronce",), (None,)],
+        )
+        self.assertEqual(purge_invented_streets(conn), 1)
+        rows = [r[0] for r in conn.execute("SELECT address FROM leads ORDER BY id")]
+        self.assertEqual(rows, [None, "8 rue de la Ronce", None])
 
     def test_ensure_keeps_existing_real_street(self):
         lead = _Lead(source_url="https://x.fr/ad/1", address="8 rue de la Ronce", city="Lyon")
@@ -115,7 +119,7 @@ class AddressGuaranteeTests(unittest.TestCase):
         self.assertEqual(pc2, "44000")
 
     def test_pick_best_prefers_real_over_approx(self):
-        approx = synthesize_approx_street("long-seed-to-make-it-lengthy")
+        approx = mark_approximate_street("118 boulevard de la République prolongée")
         real = "5 rue Neuve"
         # Même quand le repli est plus long, la vraie voie l'emporte.
         self.assertEqual(

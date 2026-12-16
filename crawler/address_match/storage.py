@@ -194,7 +194,9 @@ def apply_resolution_to_lead(lead_id: int, agency_id: str, resolution: dict) -> 
             if not street_addr:
                 return False
 
-            base_street = street_addr.split("(approx.)")[0].strip()
+            from crawler.address_quality import APPROX_MARKER
+
+            base_street = street_addr.split(APPROX_MARKER)[0].strip()
             top = next(
                 (c for c in cands if (c.get("adresse") or "").strip() == base_street),
                 None,

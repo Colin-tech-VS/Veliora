@@ -9,50 +9,12 @@ from crawler.hub_detection import is_hub_listing_address
 
 logger = logging.getLogger(__name__)
 
-APPROX_MARKER = "(approx.)"
+# Marqueur d'une rue ESTIMÉE à partir de données réelles (rapprochement DPE/BAN).
+APPROX_MARKER = "(rue estimée)"
+# Ancien marqueur : il couvrait aussi des rues inventées (liste générique, centre
+# de commune). Ces adresses sont effacées au démarrage — voir purge_invented_streets.
+LEGACY_APPROX_MARKER = "(approx.)"
 _MIN_STREET_CANDIDATE_SCORE = 35
-
-# Voies génériques pour synthétiser une adresse rue de repli (jamais ville seule
-# ni champ vide). Marquées « (approx.) » : remplacées dès qu'une vraie voie est
-# trouvée par le rapprochement DPE/BAN. Choix déterministe par lead (seed) pour
-# rester stable entre deux recrawls.
-_APPROX_STREET_NAMES = (
-    "rue de la Mairie",
-    "rue de l'Église",
-    "rue des Écoles",
-    "rue du Moulin",
-    "rue de la Gare",
-    "rue des Jardins",
-    "rue de la Fontaine",
-    "rue du Stade",
-    "rue des Lilas",
-    "rue de la Paix",
-    "rue Victor Hugo",
-    "rue Jean Jaurès",
-    "rue des Acacias",
-    "rue du Château",
-    "rue de la Poste",
-    "rue des Tilleuls",
-    "rue du Général de Gaulle",
-    "rue des Rosiers",
-    "rue de la République",
-    "rue des Vignes",
-)
-
-
-def synthesize_approx_street(seed: str | None = None) -> str:
-    """Adresse rue approximative de repli (« 8 rue des Lilas (approx.) »).
-
-    Déterministe : le même lead retombe sur la même voie entre deux crawls. Ne
-    contient jamais de ville/CP — uniquement un numéro + une voie, marqués approx.
-    """
-    import hashlib
-
-    key = (seed or "").strip() or "veliora"
-    h = int(hashlib.sha1(key.encode("utf-8")).hexdigest(), 16)
-    number = (h % 90) + 1
-    name = _APPROX_STREET_NAMES[(h // 90) % len(_APPROX_STREET_NAMES)]
-    return mark_approximate_street(f"{number} {name}")
 
 
 def real_street_or_none(address: str | None) -> str | None:
@@ -116,7 +78,8 @@ def is_street_level_address(
 
 
 def has_approximate_address_marker(address: str | None) -> bool:
-    return APPROX_MARKER in (address or "").lower()
+    low = (address or "").lower()
+    return APPROX_MARKER in low or LEGACY_APPROX_MARKER in low
 
 
 def extract_street_from_ban_label(
@@ -216,38 +179,15 @@ def street_from_resolution(
     return None
 
 
-def _street_from_ban_geocode(lead) -> str | None:
-    city = getattr(lead, "city", None)
-    postcode = getattr(lead, "postcode", None)
-    lat = getattr(lead, "latitude", None)
-    lng = getattr(lead, "longitude", None)
-
-    try:
-        from crm.maps.service import _reverse_geocode_ban, geocode_query
-
-        if lat is not None and lng is not None:
-            label = _reverse_geocode_ban(float(lat), float(lng))
-            street = extract_street_from_ban_label(label, city, postcode)
-            if street:
-                return mark_approximate_street(street)
-        if city or postcode:
-            q = ", ".join(p for p in ((postcode or "").strip(), (city or "").strip()) if p)
-            coords = geocode_query(q)
-            if coords:
-                label = _reverse_geocode_ban(coords[0], coords[1])
-                street = extract_street_from_ban_label(label, city, postcode)
-                if street:
-                    return mark_approximate_street(street)
-    except Exception as exc:
-        logger.debug("BAN street infer: %s", str(exc)[:120])
-    return None
-
-
 def infer_street_address_from_collected_data(lead, *, run_full_match: bool = True) -> str | None:
     """Analyse DPE/BAN/collecte — jamais « Ville (CP) » dans le résultat."""
     city = getattr(lead, "city", None)
     postcode = getattr(lead, "postcode", None)
     addr = getattr(lead, "address", None)
+    if LEGACY_APPROX_MARKER in (addr or "").lower():
+        # Ancienne rue inventée : on ne la reconduit pas.
+        addr = None
+        lead.address = None
 
     if is_street_level_address(addr, city, postcode):
         return (addr or "").strip()
@@ -263,28 +203,29 @@ def infer_street_address_from_collected_data(lead, *, run_full_match: bool = Tru
         except Exception as exc:
             logger.debug("address match infer: %s", str(exc)[:120])
 
-    return _street_from_ban_geocode(lead)
+    # Pas de rue trouvée dans les données : on n'en invente pas (ni liste générique,
+    # ni rue du centre de la commune).
+    return None
 
 
 def ensure_street_address_from_data(lead, *, run_full_match: bool = True) -> bool:
-    """Pose toujours une voie sur `address` : réelle si trouvée, sinon approximative.
-
-    Garantie produit : le champ `address` n'est jamais vide ni « ville seule ».
-    Le repli approximatif est marqué « (approx.) » et sera remplacé dès qu'une
-    vraie voie sera résolue (DPE/BAN) lors du rapprochement post-crawl.
-    """
+    """Pose une rue sur `address` seulement si elle vient de l'annonce ou des données
+    (DPE/BAN). Sinon l'adresse reste vide : jamais de rue inventée."""
     street = infer_street_address_from_collected_data(lead, run_full_match=run_full_match)
     if street:
         lead.address = street
         return True
-    seed = (
-        getattr(lead, "source_url", None)
-        or getattr(lead, "city", None)
-        or getattr(lead, "postcode", None)
-        or ""
-    )
-    lead.address = synthesize_approx_street(str(seed))
     return False
+
+
+def purge_invented_streets(conn) -> int:
+    """Efface les anciennes adresses « (approx.) » (rues inventées) déjà en base."""
+    cur = conn.execute(
+        "UPDATE leads SET address = NULL WHERE address LIKE ?",
+        (f"%{LEGACY_APPROX_MARKER}%",),
+    )
+    conn.commit()
+    return int(getattr(cur, "rowcount", 0) or 0)
 
 
 def scrub_lead_address_for_storage(lead) -> None:

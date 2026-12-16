@@ -32,8 +32,7 @@ _QUALITY_WEIGHTS = {
 _ADDRESS_LEVELS = {
     "exacte": ("Adresse exacte", 1.0),
     "rue": ("Rue identifiée", 0.75),
-    # Voie de repli générée faute de vraie rue : on ne la présente pas comme une adresse.
-    "approximative": ("Rue non confirmée", 0.2),
+    "approximative": ("Rue estimée, à confirmer", 0.45),
     "commune": ("Commune seule", 0.2),
     "inconnue": ("Adresse inconnue", 0.0),
 }

@@ -192,9 +192,6 @@ Causes trouvées en rejouant la veille en local sur une vraie commune (Chaville)
   Après un refus, on ne relance ni le navigateur ni la « 2e lecture » (c'était plusieurs minutes perdues par fiche).
 - Validé en local sur Chaville : 27 annonces ParuVendu en ~7 min (6 fiches lues + 21 cartes), toutes avec
   prix, surface, ville, code postal. Téléphone : 0 sur ParuVendu (masqué derrière un formulaire).
-- Données clés : une adresse « (approx.) » est une voie de repli générée par `crawler/address_quality.py`
-  (existant) — elle n'est plus affichée comme une adresse, la tuile montre la commune + « Rue non confirmée ».
-  À décider avec l'utilisateur : supprimer ce repli partout.
 - À vérifier au prochain passage : comparatif DVF non calculé pendant le test local ; LeSiteImmo (fiches
   jugées « incohérentes », désormais rattrapées par la carte) ; Superimmo (adresse ville à corriger :
   `/achat/ile-de-france/hauts-de-seine/chaville-92370`) ; jeux ADEME DPE renvoient 404 (identifiants changés).
@@ -202,6 +199,18 @@ Causes trouvées en rejouant la veille en local sur une vraie commune (Chaville)
 - Limite connue : depuis une adresse de centre de données (Railway), ParuVendu peut afficher son captcha
   après quelques fiches ; la liste reste lisible, d'où le repli sur les cartes. Leboncoin, PAP, SeLoger
   restent inaccessibles sans proxies résidentiels.
+
+## Passage 10 (2026-12-16) — plus aucune rue inventée (demande explicite de l'utilisateur)
+
+- **Règle** : une rue n'apparaît que si elle vient de l'annonce ou d'un rapprochement de données (DPE/BAN).
+  Sinon l'adresse reste vide et le CRM affiche la commune. Ne jamais réintroduire de repli.
+- Supprimé dans `crawler/address_quality.py` : la liste de rues génériques (`synthesize_approx_street`) et la
+  rue tirée du centre de la commune (`_street_from_ban_geocode`). `crm/maps/service.py::_best_street_from_coords`
+  ne renvoie plus rien (les coordonnées viennent souvent du centre-ville).
+- Marqueur : une rue estimée par les données porte désormais « (rue estimée) » (`APPROX_MARKER`). L'ancien
+  « (approx.) » (`LEGACY_APPROX_MARKER`) désigne les rues inventées : elles sont effacées de la base à chaque
+  démarrage (`purge_invented_streets`, journal « Adresses inventées effacées »).
+- Tests : `tests/test_address_quality.py`.
 
 ## Tester en local
 
