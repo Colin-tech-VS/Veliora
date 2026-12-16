@@ -61,7 +61,11 @@ function buildDrawerKeyFactsHtml(lead) {
     : rental ? "Non calculée pour une location" : "Disponible après le comparatif DVF";
   const phone = kf.phone ? `<a class="kf-link" href="tel:${kfEsc(kf.phone.tel)}">${kfEsc(kf.phone.display)}</a>` : "Non trouvé";
   const email = kf.email ? `<a class="kf-link" href="mailto:${kfEsc(kf.email)}">${kfEsc(kf.email)}</a>` : "Non trouvé";
-  const address = lead.address && lead.address !== "—" ? lead.address : [lead.postcode, lead.city].filter(Boolean).join(" ") || "—";
+  const communeLabel = [lead.postcode, lead.city].filter(Boolean).join(" ");
+  // Rue non confirmée (voie de repli) : on affiche la commune, pas une rue inventée.
+  const address = kf.address_precision === "approximative"
+    ? (communeLabel || "—")
+    : (lead.address && lead.address !== "—" ? lead.address : communeLabel || "—");
   const missing = (kf.missing || []).length
     ? `<p class="kf-missing">À compléter : ${kfEsc(kf.missing.join(", "))}.</p>`
     : `<p class="kf-missing kf-missing-ok">Fiche complète.</p>`;

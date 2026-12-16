@@ -47,6 +47,9 @@ class AdapterConfig:
     search_url: str
     listing_patterns: list[str]
     enabled: bool = True  # False = portail mort/injoignable, exclu du crawl
+    # True : seuls les liens correspondant à listing_patterns sont des fiches (portail
+    # dont on connaît le format exact) — pas de détection heuristique en plus.
+    strict_patterns: bool = False
 
 
 class BaseAdapter(ABC):
@@ -66,6 +69,11 @@ class BaseAdapter(ABC):
     def find_listings(self, html: str, page_url: str, limit: int = 150) -> list[str]:
         from crawler.config import DISCOVERY_ADAPTIVE_MIN_LINKS_DIV
         from crawler.site_discovery import find_listing_links_adaptive, sort_listing_urls_by_score
+
+        if getattr(self.config, "strict_patterns", False):
+            strict = find_listing_links(html, page_url, self.config.listing_patterns, limit=limit)
+            if strict:
+                return strict[:limit]
 
         base = self.config.base_url or page_url
         links = find_listing_links_adaptive(
@@ -424,12 +432,13 @@ DEFAULT_SOURCES: list[AdapterConfig] = [
         name="ParuVendu",
         base_url="https://www.paruvendu.fr",
         search_url="https://www.paruvendu.fr/immobilier/",
+        # Uniquement les vraies fiches immobilières : /immobilier/vente/appartement/1285256737A1KIVHAP000
+        # (les anciens motifs larges ramassaient voitures, pages d'agences, prix au m²…
+        # → des dizaines de requêtes inutiles, puis blocage anti-aspiration).
         listing_patterns=[
-            r"paruvendu\.fr/immobilier/[^?\s\"']+",
-            r"paruvendu\.fr/a/[\w/-]+",
-            r"paruvendu\.fr/f/immobilier/[\w/-]+",
-            r"paruvendu\.fr/[\w/-]+\d{4,}",
+            r"paruvendu\.fr/immobilier/(?:vente|location|viager)/[a-z-]+/\d{8,}[A-Z0-9]+",
         ],
+        strict_patterns=True,
     ),
     AdapterConfig(
         id="lefigaro",
@@ -567,6 +576,7 @@ def build_adapters(db_sources: list[dict] | None = None) -> dict[str, BaseAdapte
                 base_url=src.get("base_url") or default_cfg.base_url,
                 search_url=_best_search_url(src.get("search_url"), default_cfg.search_url),
                 listing_patterns=list(default_cfg.listing_patterns),
+                strict_patterns=default_cfg.strict_patterns,
             )
             cls = ADAPTER_CLASSES[base]
         else:

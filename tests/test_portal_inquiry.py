@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-import pytest
+import unittest
+
+try:
+    import pytest
+except ImportError:  # suite lancée avec unittest, sans pytest installé
+    raise unittest.SkipTest("pytest requis pour tests/test_portal_inquiry.py")
 
 from crm.portal.inquiry import submit_listing_inquiry
 from crm.portal.slug import make_public_slug, slugify

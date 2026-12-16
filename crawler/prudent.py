@@ -26,6 +26,50 @@ MAX_COOLDOWN_SEC = max(BASE_COOLDOWN_SEC, int(os.getenv("CRAWL_PRUDENT_MAX_COOLD
 
 _table_ready = False
 
+# Blocages vus sur le portail en cours (remis à zéro à chaque portail).
+_blocks = 0
+STOP_AFTER_BLOCKS = max(1, int(os.getenv("CRAWL_PRUDENT_STOP_AFTER_BLOCKS", "2") or 2))
+
+
+# Fiches détaillées ouvertes par portail et par passage (les autres annonces sont
+# enregistrées depuis la page de résultats, sans requête supplémentaire).
+DETAILS_PER_SOURCE = max(0, int(os.getenv("CRAWL_PRUDENT_DETAILS_PER_SOURCE", "6") or 6))
+_details = 0
+
+
+def reset_blocks() -> None:
+    global _blocks, _details
+    _blocks = 0
+    _details = 0
+
+
+def take_detail_slot() -> bool:
+    """True s'il reste une fiche détaillée à ouvrir sur ce portail pour ce passage."""
+    global _details
+    if not prudent_mode():
+        return True
+    if _details >= DETAILS_PER_SOURCE:
+        return False
+    _details += 1
+    return True
+
+
+def note_block(url: str = "") -> None:
+    """Appelé par le chargeur de pages quand un site répond par une page de blocage."""
+    global _blocks
+    _blocks += 1
+    logger.warning("Blocage détecté (%s) — %s", _blocks, (url or "")[:120])
+
+
+def blocks_seen() -> int:
+    return _blocks
+
+
+def should_stop_source() -> bool:
+    """En mode prudent, on quitte un portail dès qu'il commence à bloquer : insister
+    est ce qui transforme un avertissement en bannissement."""
+    return prudent_mode() and _blocks >= STOP_AFTER_BLOCKS
+
 
 def prudent_mode() -> bool:
     from crawler.config import CRAWL_PROXIES
@@ -90,41 +134,60 @@ def plan_sources(sources: list[dict], agency_id: str | None, *, now: float | Non
         state = _state(agency_id)
         open_sources, due, deferred = [], [], []
         for src in sources:
-            if not is_protected_portal_source(src):
-                open_sources.append(src)
-                continue
             next_try, _fails = state.get(src.get("id") or "", (0, 0))
-            (deferred if next_try > now_i else due).append(src)
+            if next_try > now_i:
+                deferred.append(src)
+            elif is_protected_portal_source(src):
+                due.append(src)
+            else:
+                open_sources.append(src)
         return open_sources + due, [s.get("name") or s.get("id") or "?" for s in deferred]
     except Exception:  # noqa: BLE001 — en cas de doute, on ne bloque pas la veille
         logger.exception("Mode prudent — planification ignorée")
         return sources, []
 
 
-def record_result(src: dict, agency_id: str | None, leads_found: int, *, now: float | None = None) -> None:
-    """Note le résultat d'un portail protégé et programme son prochain essai."""
+def record_result(
+    src: dict,
+    agency_id: str | None,
+    leads_found: int,
+    *,
+    blocked: bool = False,
+    now: float | None = None,
+) -> None:
+    """Programme le prochain essai d'un portail.
+
+    Portail protégé : toujours une fenêtre d'attente (doublée s'il n'a rien donné).
+    Portail ouvert : aucune attente, sauf s'il vient de nous bloquer.
+    """
     if not agency_id or not prudent_mode():
         return
     try:
         from crawler.storage import is_protected_portal_source
 
-        if not is_protected_portal_source(src):
-            return
         source_id = src.get("id") or ""
+        protected = is_protected_portal_source(src)
         now_i = int(now if now is not None else time.time())
-        fails = 0 if leads_found > 0 else _state(agency_id).get(source_id, (0, 0))[1] + 1
-        # Succès : prochaine visite après la fenêtre de base. Échec : fenêtre doublée.
-        wait = BASE_COOLDOWN_SEC if fails == 0 else cooldown_after(fails)
+        previous_fails = _state(agency_id).get(source_id, (0, 0))[1]
+        if protected:
+            fails = 0 if (leads_found > 0 and not blocked) else previous_fails + 1
+            wait = BASE_COOLDOWN_SEC if fails == 0 else cooldown_after(fails)
+        elif blocked:
+            fails = previous_fails + 1
+            wait = cooldown_after(fails)
+        else:
+            fails, wait = 0, 0
         with _conn() as conn:
             _ensure(conn)
             conn.execute(
                 "DELETE FROM crawl_cooldowns WHERE agency_id = ? AND source_id = ?",
                 (agency_id, source_id),
             )
-            conn.execute(
-                "INSERT INTO crawl_cooldowns (agency_id, source_id, next_try_at, fails) VALUES (?, ?, ?, ?)",
-                (agency_id, source_id, now_i + wait, fails),
-            )
+            if wait:
+                conn.execute(
+                    "INSERT INTO crawl_cooldowns (agency_id, source_id, next_try_at, fails) VALUES (?, ?, ?, ?)",
+                    (agency_id, source_id, now_i + wait, fails),
+                )
             conn.commit()
     except Exception:  # noqa: BLE001
         logger.exception("Mode prudent — résultat non enregistré")

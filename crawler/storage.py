@@ -1066,26 +1066,46 @@ def _priority_portal_rank(src: dict) -> int | None:
     return None
 
 
-def _source_sort_key(src: dict) -> tuple:
-    """Ordre de crawl : gros portails (Decodo) → recommandés → anti-bot off → perso.
+# Portails ouverts qui savent chercher par ville : les plus rentables sans proxy
+# résidentiel, donc crawlés en premier (dans cet ordre).
+OPEN_CITY_PORTAL_ORDER = ("paruvendu", "ouestfranceimmo", "lesiteimmo", "superimmo", "etreproprio")
 
-    Tier 0 : gros portail anti-bot crawlable maintenant (navigateur + Decodo actifs),
-    placé en tête dans l'ordre de PRIORITY_PORTAL_ORDER (SeLoger, PAP, Bien'ici…).
-    Tier 1 : autres portails recommandés (ParuVendu, Ouest-France Immo…).
-    Tier 2 : anti-bot pas encore activé (« Bientôt disponible »).
-    Tier 3 : sites personnalisés ajoutés par l'agence.
+# Sites de petites annonces entre particuliers du catalogue : juste après.
+_PARTICULIER_SITE_HINTS = ("entreparticuliers", "entre-particuliers", "vivastreet", "topannonces", "annoncesjaunes")
+
+
+def _source_sort_key(src: dict) -> tuple:
+    """Ordre de crawl — les sources qui rapportent des annonces du secteur d'abord.
+
+    Tier 0 : gros portails protégés, seulement si des proxies résidentiels existent.
+    Tier 1 : portails ouverts avec recherche par ville (ParuVendu, Ouest-France Immo…).
+    Tier 2 : petites annonces entre particuliers.
+    Tier 3 : sites ajoutés par l'agence.
+    Tier 4 : autres portails connus, puis catalogue (réseaux d'agences, sites nationaux).
+    Tier 6 : gros portails protégés SANS proxy résidentiel — en dernier, ils échouent
+             presque toujours et ne doivent pas retarder le reste.
     """
+    from crawler.config import CRAWL_PROXIES
+    from crawler.portals import resolve_base_portal_id
+
     name = src.get("name") or ""
-    if src.get("is_custom"):
-        return (3, 99, name)
-    if is_antibot_source(src):
-        # Anti-bot mais crawl navigateur/Decodo inactif → après les portails actifs.
+    sid = str(src.get("id") or "")
+    base = resolve_base_portal_id(sid)
+    if is_protected_portal_source(src):
+        rank = _priority_portal_rank(src)
+        if CRAWL_PROXIES and not is_antibot_source(src):
+            return (0, rank if rank is not None else 99, name)
+        return (6, rank if rank is not None else 99, name)
+    if base in OPEN_CITY_PORTAL_ORDER:
+        return (1, OPEN_CITY_PORTAL_ORDER.index(base), name)
+    blob = f"{sid} {src.get('base_url') or ''}".lower().replace("_", "").replace(".", "")
+    if any(h.replace("-", "") in blob.replace("-", "") for h in _PARTICULIER_SITE_HINTS):
         return (2, 99, name)
-    rank = _priority_portal_rank(src)
-    if rank is not None:
-        # Gros portail désormais crawlable (Decodo) → tout en haut, ordre prioritaire.
-        return (0, rank, name)
-    return (1, 99, name)
+    if src.get("is_custom") and "_net_" not in sid:
+        return (3, 99, name)
+    if base:
+        return (4, 0, name)
+    return (4, 1, name)
 
 
 # Portails payants — pas de préchauffage navigateur en crawl gratuit.

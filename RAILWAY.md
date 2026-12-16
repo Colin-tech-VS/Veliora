@@ -164,9 +164,48 @@
   crawlés en connexion directe depuis le serveur, à la cadence du mode prudent. Variable posée aussi sur Railway.
 - Pour diagnostiquer : journaux du déploiement via l'API Railway (`deploymentLogs`), filtrer `crawler.`.
 
+## Passage 9 (2026-12-16) — veille sans annonces : ciblage et pages de résultats
+
+Causes trouvées en rejouant la veille en local sur une vraie commune (Chaville) :
+
+- **Ordre des sources** (`crawler/storage.py::_source_sort_key`) : les portails protégés puis des sites
+  nationaux par ordre alphabétique passaient avant les portails qui savent chercher par ville. Désormais :
+  portails ouverts par ville (`OPEN_CITY_PORTAL_ORDER` : ParuVendu, Ouest-France Immo, LeSiteImmo, Superimmo,
+  EtreProprio) → sites de particuliers → sites ajoutés par l'agence → reste → portails protégés en dernier
+  (en premier seulement si `CRAWL_PROXIES` est renseigné).
+- **ParuVendu** : l'adresse de recherche par ville était fausse (404). Bonne forme :
+  `/immobilier/vente/{ville}-{code postal}/` avec la barre finale (`crawler/city_urls.py`). Les liens suivis
+  sont limités aux vraies annonces (`strict_patterns=True` dans `crawler/adapters.py`, respecté aussi par
+  `crawler/discovery_pipeline.py`) : plus de pages d'agences, de voitures ni de « prix au m² ».
+- **Blocages** : la page « trafic inhabituel » de ParuVendu est reconnue (`crawler/antibot.py`). En mode
+  prudent, dès qu'un portail refuse une page on n'insiste pas (`crawler/prudent.py` : `note_block`,
+  `should_stop_source`, `CRAWL_PRUDENT_STOP_AFTER_BLOCKS`=2) et il est mis en pause comme un portail protégé.
+- **Cartes de résultats** (`crawler/list_cards.py`, nouveau) : prix, surface, ville, type, photo sont lus
+  sur la page de liste (1 requête = toutes les annonces de la page). Utilisé quand la fiche est refusée,
+  jugée incohérente, ou au-delà du quota de fiches détaillées par portail et par passage
+  (`CRAWL_PRUDENT_DETAILS_PER_SOURCE`, 6 par défaut). Une annonce déjà complète dont le prix n'a pas bougé
+  n'est pas rechargée. Les annonces issues d'une carte n'ont pas encore de téléphone : il est récupéré
+  aux passages suivants, quelques fiches à la fois.
+- **Ville** : si l'adresse de la fiche contient `ville-codepostal` (ex. `/chaville-92370/`), elle fait foi
+  (`engine._url_names_target_city`) — LeSiteImmo était rejeté « hors zone » à tort.
+- La lecture des cartes vaut aussi pour le bouton « Lancer » (crawl manuel), pas seulement la veille.
+  Après un refus, on ne relance ni le navigateur ni la « 2e lecture » (c'était plusieurs minutes perdues par fiche).
+- Validé en local sur Chaville : 27 annonces ParuVendu en ~7 min (6 fiches lues + 21 cartes), toutes avec
+  prix, surface, ville, code postal. Téléphone : 0 sur ParuVendu (masqué derrière un formulaire).
+- Données clés : une adresse « (approx.) » est une voie de repli générée par `crawler/address_quality.py`
+  (existant) — elle n'est plus affichée comme une adresse, la tuile montre la commune + « Rue non confirmée ».
+  À décider avec l'utilisateur : supprimer ce repli partout.
+- À vérifier au prochain passage : comparatif DVF non calculé pendant le test local ; LeSiteImmo (fiches
+  jugées « incohérentes », désormais rattrapées par la carte) ; Superimmo (adresse ville à corriger :
+  `/achat/ile-de-france/hauts-de-seine/chaville-92370`) ; jeux ADEME DPE renvoient 404 (identifiants changés).
+- Tests : `tests/test_crawl_targets.py` (adresses, motifs, ordre, cartes, quota).
+- Limite connue : depuis une adresse de centre de données (Railway), ParuVendu peut afficher son captcha
+  après quelques fiches ; la liste reste lisible, d'où le repli sur les cartes. Leboncoin, PAP, SeLoger
+  restent inaccessibles sans proxies résidentiels.
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 88 tests ; test_portal_inquiry demande pytest
+python -m unittest discover -s tests      # 97 tests OK ; test_portal_inquiry ignoré sans pytest
 ```

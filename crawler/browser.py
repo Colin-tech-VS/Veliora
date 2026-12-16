@@ -868,6 +868,13 @@ def fetch_page(
     if not _is_block_result(result):
         return result
 
+    try:
+        from crawler.prudent import note_block
+
+        note_block(url)
+    except Exception:  # noqa: BLE001
+        pass
+
     from crawler.proxy_manager import (
         ensure_proxy_pool,
         max_rotations_on_block,

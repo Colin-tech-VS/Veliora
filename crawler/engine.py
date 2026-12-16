@@ -153,12 +153,26 @@ class CrawlerEngine:
             return True
         from crawler.commune_filter import lead_matches_commune
 
-        return lead_matches_commune(
+        if lead_matches_commune(
             lead,
             target,
             target_postcode=self._crawl_postcode,
             commune_row=self._crawl_commune_row,
-        )
+        ):
+            return True
+        return self._url_names_target_city(getattr(lead, "source_url", "") or "")
+
+    def _url_names_target_city(self, url: str) -> bool:
+        """L'adresse de la fiche contient « ville-codepostal » (ex. /chaville-92370/) :
+        elle fait foi même si la page cite d'autres communes (annonces similaires)."""
+        target = (self._crawl_city or "").strip()
+        postcode = str(self._crawl_postcode or "").strip()
+        if not target or len(postcode) != 5 or not url:
+            return False
+        from crawler.city_urls import _slug
+
+        path = urlparse(url).path.lower()
+        return f"{_slug(target)}-{postcode}" in path
 
     def _load_adapters(self, agency_id: str) -> dict[str, BaseAdapter]:
         return build_adapters(get_sources(agency_id, sync=True, live_counts=False))
@@ -416,7 +430,12 @@ class CrawlerEngine:
 
     def _source_timed_out(self) -> bool:
         d = self._source_deadline
-        return d is not None and time.monotonic() >= d
+        if d is not None and time.monotonic() >= d:
+            return True
+        # Mode prudent : dès qu'un portail bloque, on le quitte (pas d'acharnement).
+        from crawler.prudent import should_stop_source
+
+        return should_stop_source()
 
     def _job_scan_all(
         self, job_id: str, city: str | None = None, *, veille_mode: bool = False
@@ -517,6 +536,11 @@ class CrawlerEngine:
         for i, src in enumerate(sources):
             if self._crawl_stopped(job_id):
                 return
+            # Compteur de blocages remis à zéro AVANT tout test : un portail qui a
+            # bloqué ne doit pas interrompre les suivants.
+            from crawler.prudent import reset_blocks
+
+            reset_blocks()
             if self._source_timed_out():
                 add_crawl_log(
                     None,
@@ -577,7 +601,24 @@ class CrawlerEngine:
             if veille_mode:
                 from crawler.prudent import record_result
 
-                record_result(src, self._agency_id, r.leads_found + r.leads_saved + r.leads_updated)
+                from crawler.prudent import blocks_seen
+
+                n_blocks = blocks_seen()
+                if n_blocks:
+                    add_crawl_log(
+                        src.get("id"),
+                        "",
+                        "skip_source",
+                        f"{src.get('name')} — le site a bloqué {n_blocks} page(s) : portail mis en pause "
+                        "pour ne pas faire bannir le serveur",
+                        job_id,
+                    )
+                record_result(
+                    src,
+                    self._agency_id,
+                    r.leads_found + r.leads_saved + r.leads_updated,
+                    blocked=n_blocks > 0,
+                )
             total.leads_found += r.leads_found
             total.leads_saved += r.leads_saved
             total.leads_updated += r.leads_updated
@@ -1255,6 +1296,21 @@ class CrawlerEngine:
                         update_crawl_job(
                             job_id,
                             message="Délai portail atteint — suite au prochain passage de veille",
+                        )
+                    if not self._crawl_stopped(job_id):
+                        n_cards = sum(
+                            1
+                            for rest_url in targets[i:]
+                            if self._save_card_listing(
+                                rest_url, adapter, result, source_id, job_id
+                            )
+                        )
+                        logger.info(
+                            "Veille %s : portail quitté, %s annonce(s) enregistrée(s) "
+                            "depuis la page de résultats (%s restantes)",
+                            adapter.source_name,
+                            n_cards,
+                            len(targets) - i,
                         )
                     break
                 if not result.can_process_more_listings():
@@ -2096,6 +2152,9 @@ class CrawlerEngine:
                     for tok in ("surface", "m²", "m2", "prix", "€", "adresse", "detail", "annonce")
                 ):
                     return quick
+        elif self._prudent_blocked():
+            # Page refusée : on n'envoie pas un navigateur insister derrière.
+            return quick
         return fetch_page(
             url,
             click_contacts=True,
@@ -2205,6 +2264,77 @@ class CrawlerEngine:
             from crawler.address_quality import is_city_only_address, scrub_lead_address_for_storage
 
             scrub_lead_address_for_storage(lead)
+
+    def _prudent_blocked(self) -> bool:
+        """Mode prudent : le portail vient de refuser une page — on n'insiste pas."""
+        from crawler.prudent import blocks_seen, prudent_mode
+
+        return prudent_mode() and blocks_seen() > 0
+
+    def _fill_from_card(
+        self,
+        lead: LeadData,
+        url: str,
+        adapter: BaseAdapter,
+        *,
+        name_fallback: bool = True,
+    ) -> bool:
+        """Complète une annonce avec les données lues sur la page de résultats."""
+        from crawler.list_cards import apply_card_hint
+
+        changed = apply_card_hint(
+            lead,
+            url,
+            crawl_city=self._crawl_city,
+            crawl_postcode=self._crawl_postcode,
+        )
+        if changed and name_fallback:
+            if not ((lead.first_name or "").strip() or (lead.last_name or "").strip()):
+                lead.first_name = "Annonce"
+                lead.last_name = adapter.source_name
+            extras = dict(lead.raw_extras or {})
+            # Type agence / particulier non vérifié tant que la fiche n'a pas été lue.
+            extras.setdefault("publisher_audit", {"confidence": "low", "source": "list_card"})
+            lead.raw_extras = extras
+        return changed
+
+    def _save_card_listing(
+        self,
+        url: str,
+        adapter: BaseAdapter,
+        result: CrawlResult,
+        source_id: str | None,
+        job_id: str | None,
+    ) -> bool:
+        """Enregistre une annonce nouvelle à partir de sa carte (sans ouvrir la fiche)."""
+        from crawler.list_cards import card_hint
+
+        url = normalize_listing_url(url)
+        hint = card_hint(url)
+        if not hint or not (hint.get("price") or hint.get("surface")):
+            return False
+        if is_excluded_listing_url(url) or get_lead_by_source_url(url, None) is not None:
+            return False
+        if self._crawl_city and hint.get("city"):
+            from crawler.city_urls import _slug as _slugify_city
+
+            if _slugify_city(hint["city"]) != _slugify_city(self._crawl_city):
+                result.out_of_city += 1
+                return False
+        stub = LeadData(source_url=url, source=adapter.source_name)
+        if not self._fill_from_card(stub, url, adapter):
+            return False
+        return self._save_listing_snapshot(
+            stub,
+            url,
+            adapter,
+            result,
+            source_id,
+            job_id,
+            import_mode=False,
+            deep_refresh=False,
+            is_recrawl=False,
+        )
 
     def _save_listing_snapshot(
         self,
@@ -2325,6 +2455,29 @@ class CrawlerEngine:
                 msg = "Vérification des données (recrawl)…" if is_recrawl else "Chargement de l’annonce…"
             update_crawl_job(job_id, message=msg)
 
+        if not deep_refresh and not import_mode:
+            from crawler.list_cards import card_hint
+            from crawler.prudent import prudent_mode, should_stop_source, take_detail_slot
+
+            hint = card_hint(url) if prudent_mode() else None
+            if hint:
+                has_details = bool(
+                    existing_row
+                    and (existing_row.get("phone") or existing_row.get("email"))
+                )
+                same_price = bool(
+                    existing_row
+                    and hint.get("price")
+                    and existing_row.get("price") == hint.get("price")
+                )
+                if has_details and same_price:
+                    # Déjà complète et prix inchangé : inutile de recharger la fiche.
+                    return
+                if should_stop_source() or not take_detail_slot():
+                    if not existing_row:
+                        self._save_card_listing(url, adapter, result, source_id, job_id)
+                    return
+
         listing_referer = adapter.config.search_url or adapter.config.base_url
         scroll = deep_refresh
         fetched = self._fetch_listing_page(
@@ -2333,7 +2486,7 @@ class CrawlerEngine:
             deep_refresh=deep_refresh,
             scroll_lazy=scroll,
         )
-        if not fetched.ok:
+        if not fetched.ok and not self._prudent_blocked():
             fetched = fetch_page(
                 url,
                 click_contacts=True,
@@ -2353,8 +2506,9 @@ class CrawlerEngine:
             if fetched2.ok:
                 fetched = fetched2
         if not fetched.ok:
-            if import_mode or deep_refresh or self._veille_mode:
-                stub = LeadData(source_url=url, source=adapter.source_name)
+            stub = LeadData(source_url=url, source=adapter.source_name)
+            has_card = self._fill_from_card(stub, url, adapter)
+            if import_mode or deep_refresh or self._veille_mode or has_card:
                 if self._save_listing_snapshot(
                     stub,
                     url,
@@ -2390,6 +2544,8 @@ class CrawlerEngine:
             update_crawl_job(job_id, **fields)
 
         lead = adapter.parse_listing(fetched.html, url)
+        if not import_mode:
+            self._fill_from_card(lead, url, adapter, name_fallback=False)
         from crawler.extractors import deep_enhance_listing_contacts
         from crawler.validation import _name_ok, missing_core_fields
 
@@ -2426,7 +2582,7 @@ class CrawlerEngine:
         if _needs_contact_pass(lead) or deep_refresh:
             lead = deep_enhance_listing_contacts(fetched.html, url, lead)
             core_miss = missing_core_fields(lead)
-        if _needs_contact_refetch(lead) and not deep_refresh:
+        if _needs_contact_refetch(lead) and not deep_refresh and not self._prudent_blocked():
             if job_id:
                 update_crawl_job(
                     job_id,
@@ -2460,6 +2616,9 @@ class CrawlerEngine:
         lead = self._prepare_crawl_lead(lead, fetched.html, url)
 
         # Crawl strictement local : on rejette toute annonce hors de la ville cible.
+        if not import_mode:
+            # La fiche a pu être relue entre-temps (passage « contacts ») : on recomplète.
+            self._fill_from_card(lead, url, adapter, name_fallback=False)
         if not skip_city_check and not self._lead_in_target_city(lead):
             result.out_of_city += 1
             add_crawl_log(
@@ -2474,6 +2633,18 @@ class CrawlerEngine:
         coherent, coh_reason = self._coherence_check(
             url, fetched.html, lead, import_mode=import_mode
         )
+        if not coherent and not import_mode:
+            # La page de résultats donne déjà prix et surface de CETTE annonce : elle
+            # tranche, sans relire la fiche (une requête de moins, moins de blocages).
+            from crawler.list_cards import card_hint
+
+            hint = card_hint(url)
+            if hint and (hint.get("price") or hint.get("surface")):
+                if hint.get("price"):
+                    lead.price = hint["price"]
+                if hint.get("surface"):
+                    lead.surface = hint["surface"]
+                coherent, coh_reason = True, ""
         if not coherent:
             lead, fetched, coherent, coh_reason = self._retry_listing_verification(
                 url,
@@ -2616,6 +2787,13 @@ class CrawlerEngine:
                             leads_found=result.leads_found,
                         )
                     return
+
+            # La fiche mélange plusieurs annonces : on garde les données fiables
+            # lues sur la page de résultats plutôt que de perdre l'annonce.
+            if not import_mode and self._save_card_listing(
+                url, adapter, result, source_id, job_id
+            ):
+                return
 
             issue = CrawlError.issue(CrawlError.INCOMPLETE_DATA, coh_reason, url)
             result.warnings.append(issue)

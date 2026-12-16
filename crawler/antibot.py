@@ -106,6 +106,9 @@ STRONG_BLOCK_PATTERNS = [
     r"acc[èe]s\s+temporairement\s+restreint",
     r"acc[èe]s\s+restreint",
     r"trop\s+de\s+requ[êe]tes",
+    # Page anti-aspiration (ParuVendu) : « trafic inhabituel depuis votre accès internet »
+    r"trafic\s+inhabituel",
+    r"antiaspiration",
 ]
 
 

@@ -241,7 +241,14 @@ def city_search_url_candidates(
 
     if portal == "paruvendu":
         # paruvendu EXIGE le slash final : /immobilier/vente/nantes/ (sinon 404).
+        # Deux schémas selon la commune : /vente/{ville}-{code postal}/ (la plupart des
+        # communes, ex. chaville-92370) et /vente/{ville}/ (grandes villes, ex. lyon).
+        # L'autre renvoie 404 : on propose les deux, la veille garde celui qui répond.
         if slug:
+            row = resolve_commune(city, postcode)
+            cp = (row or {}).get("postcode") or (postcode or "")
+            if cp:
+                _add(f"https://www.paruvendu.fr/immobilier/vente/{slug}-{cp}/", keep_slash=True)
             _add(f"https://www.paruvendu.fr/immobilier/vente/{slug}/", keep_slash=True)
         _add(f"{(search_url or 'https://www.paruvendu.fr/immobilier/').rstrip('/')}?ville={q_city}")
         return out
@@ -407,8 +414,10 @@ def build_city_seed_urls(
 
     def _add(u: str | None) -> None:
         if u and u.startswith("http"):
-            u = u.split("#")[0].rstrip("/")
-            if u not in out:
+            # Le slash final est conservé : certains portails (ParuVendu, Ouest-France
+            # Immo) répondent 404 sans lui.
+            u = u.split("#")[0]
+            if u.rstrip("/") not in [o.rstrip("/") for o in out]:
                 out.append(u)
 
     for u in city_search_url_candidates(search_url, source_id, city, postcode)[:4]:

@@ -31,6 +31,13 @@ def extract_listing_urls_from_page(
         adapter.find_listings(html, page_url, limit=cap)
     )
 
+    if getattr(adapter.config, "strict_patterns", False):
+        # Portail dont le format d'annonce est connu : on ne suit rien d'autre
+        # (pages d'agences, autres rubriques…).
+        batch = sort_listing_urls_by_score(batch)[:cap]
+        _remember_cards(html, page_url, batch)
+        return batch
+
     adaptive_min = max(2, cap // max(1, DISCOVERY_ADAPTIVE_MIN_LINKS_DIV))
     if len(batch) < adaptive_min:
         adaptive = find_listing_links_adaptive(
@@ -68,4 +75,15 @@ def extract_listing_urls_from_page(
                 sort_listing_urls_by_score(list(dict.fromkeys(batch + ai_links)))[:cap]
             )
 
-    return sort_listing_urls_by_score(batch)[:cap]
+    batch = sort_listing_urls_by_score(batch)[:cap]
+    _remember_cards(html, page_url, batch)
+    return batch
+
+
+def _remember_cards(html: str, page_url: str, urls: list[str]) -> None:
+    try:
+        from crawler.list_cards import remember_cards
+
+        remember_cards(html, page_url, urls)
+    except Exception:
+        pass

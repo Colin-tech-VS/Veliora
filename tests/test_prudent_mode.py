@@ -59,6 +59,23 @@ class PrudentModeTests(unittest.TestCase):
         prudent.record_result(OPEN, "ag-open", 0, now=T0)
         self.assertEqual(prudent.plan_sources([OPEN], "ag-open", now=T0 + 1), ([OPEN], []))
 
+    def test_open_portal_that_blocks_is_paused_then_resumes(self, _m):
+        prudent.record_result(OPEN, "ag-blk", 3, blocked=True, now=T0)
+        self.assertEqual(prudent.plan_sources([OPEN], "ag-blk", now=T0 + 60), ([], ["ParuVendu"]))
+        later = T0 + prudent.cooldown_after(1) + 1
+        self.assertEqual(prudent.plan_sources([OPEN], "ag-blk", now=later), ([OPEN], []))
+        prudent.record_result(OPEN, "ag-blk", 4, now=later)
+        self.assertNotIn("paruvendu", prudent._state("ag-blk"))
+
+    def test_source_is_left_after_repeated_blocks(self, _m):
+        prudent.reset_blocks()
+        self.assertFalse(prudent.should_stop_source())
+        for _ in range(prudent.STOP_AFTER_BLOCKS):
+            prudent.note_block("https://exemple.test/page")
+        self.assertTrue(prudent.should_stop_source())
+        prudent.reset_blocks()
+        self.assertFalse(prudent.should_stop_source())
+
     def test_mode_is_off_with_residential_proxies(self, _m):
         prudent.record_result(LBC, "ag-proxy", 0, now=T0)
         with mock.patch("crawler.config.CRAWL_PROXIES", ["http://u:p@proxy:1"]):
