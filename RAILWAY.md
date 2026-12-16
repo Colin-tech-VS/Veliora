@@ -156,6 +156,14 @@
 - `/api/health` → `background_crawl.prudent_mode`. Tests : `tests/test_prudent_mode.py`.
 - Prix au m² ajouté sur les cartes mobiles de la liste Prospects.
 
+## Passage 8 (2026-12-16) — veille sans annonces : proxys gratuits en panne
+
+- Symptôme : la veille tournait mais 0 annonce. Journaux Railway : `ERR_PROXY_CONNECTION_FAILED` /
+  `ERR_TIMED_OUT` sur presque chaque page — le pool de proxys publics gratuits ne répond pas.
+- Correctif : `CRAWL_AUTO_FREE_PROXIES` vaut `false` par défaut (`crawler/config.py`) → sites ouverts
+  crawlés en connexion directe depuis le serveur, à la cadence du mode prudent. Variable posée aussi sur Railway.
+- Pour diagnostiquer : journaux du déploiement via l'API Railway (`deploymentLogs`), filtrer `crawler.`.
+
 ## Tester en local
 
 ```bash

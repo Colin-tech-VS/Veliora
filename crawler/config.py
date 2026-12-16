@@ -322,10 +322,12 @@ CRAWL_PROXY_ROTATE_ON_BLOCK = os.getenv("CRAWL_PROXY_ROTATE_ON_BLOCK", "true").s
     "yes",
 )
 
-# Si CRAWL_PROXIES est vide : pool de proxies HTTP publics testés + rotation auto.
-# Activé par défaut (veille, crawl manuel, import URL, refresh fiches). Désactiver :
-# CRAWL_AUTO_FREE_PROXIES=false. Les CRAWL_PROXIES payants restent prioritaires.
-CRAWL_AUTO_FREE_PROXIES = os.getenv("CRAWL_AUTO_FREE_PROXIES", "true").strip().lower() in (
+# Pool de proxies HTTP publics gratuits. DÉSACTIVÉ par défaut : en production ils
+# tombent presque tous en panne (ERR_PROXY_CONNECTION_FAILED sur chaque page → veille
+# qui tourne sans ramener d'annonce). Sans eux, les sites ouverts sont crawlés en
+# connexion directe depuis le serveur, à cadence espacée (voir crawler/prudent.py).
+# Réactiver : CRAWL_AUTO_FREE_PROXIES=true. Les CRAWL_PROXIES payants ne sont pas concernés.
+CRAWL_AUTO_FREE_PROXIES = os.getenv("CRAWL_AUTO_FREE_PROXIES", "false").strip().lower() in (
     "1",
     "true",
     "yes",
