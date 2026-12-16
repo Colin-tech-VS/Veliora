@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import uuid
 from datetime import datetime, timezone
 
@@ -21,7 +22,27 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+_tables_lock = threading.Lock()
+_tables_ready = False
+
+
 def ensure_ai_tables(conn) -> None:
+    """Crée les tables une seule fois par processus.
+
+    Deux requêtes simultanées juste après un démarrage lançaient le même
+    CREATE TABLE en parallèle : Postgres en rejetait une (erreur 500).
+    """
+    global _tables_ready
+    if _tables_ready:
+        return
+    with _tables_lock:
+        if _tables_ready:
+            return
+        _create_ai_tables(conn)
+        _tables_ready = True
+
+
+def _create_ai_tables(conn) -> None:
     conn.execute("""
         CREATE TABLE IF NOT EXISTS ai_conversations (
             id          TEXT PRIMARY KEY,

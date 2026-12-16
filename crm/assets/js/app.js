@@ -124,11 +124,11 @@ const radarMatchCache = new Map();
 const radarMatchInFlight = new Set();
 
 const viewTitles = {
-  dashboard: { title: "Briefing", subtitle: "Qui appeler en premier aujourd'hui" },
+  dashboard: { title: "Accueil", subtitle: "Votre journée en un coup d’œil" },
   analyze: { title: "Analyser une URL", subtitle: "Collez un lien d'annonce — score immédiat" },
   playbook: { title: "Scripts", subtitle: "Phrases prêtes pour vos appels" },
   leads: { title: "Prospects", subtitle: "Annonces à contacter — triées par priorité" },
-  crawler: { title: "Portails", subtitle: "Sites surveillés pour alimenter le briefing" },
+  crawler: { title: "Portails", subtitle: "Sites surveillés pour trouver vos annonces" },
   pipeline: { title: "Mon pipeline", subtitle: "Vos affaires en cours — parcours en 11 étapes" },
   transactions: { title: "Affaires", subtitle: "Toute l'agence — une action par carte, étape par étape" },
   commissions: { title: "Commissions", subtitle: "Ventes conclues et parts agence / agent" },
@@ -1695,7 +1695,9 @@ async function minimizeCrawlUI(opts = {}) {
   if (opts.notify !== false && window.CrawlWatch && crawlState.jobId) {
     const perm = await CrawlWatch.requestPermission();
     await CrawlWatch.start(crawlState.jobId, crawlState.label);
-    if (perm === "granted") {
+    if (opts.quiet) {
+      /* reprise silencieuse */
+    } else if (perm === "granted") {
       showToast(
         "Veille en arrière-plan — vous pouvez quitter l’app, notification à la fin",
         "info",
@@ -4967,12 +4969,12 @@ async function resumeActiveCrawlIfAny() {
     state.loading = true;
     document.querySelectorAll(".source-crawl-btn").forEach((b) => (b.disabled = true));
 
-    minimizeCrawlUI({ notify: true });
+    // Reprise au chargement : pas de message, l'accueil affiche déjà l'état de la veille.
+    minimizeCrawlUI({ notify: true, quiet: true });
     startCrawlWaitAnimation();
     startLiveFramePolling();
     updateCrawlLoaderUI(job, `Veille — reprise`);
     startCrawlPolling(job.id, crawlState.label);
-    showToast("Veille en cours — arrière-plan + notification à la fin", "info", 4500);
   } catch {
     if (crawlState.active) hideCrawlLoader();
   }
@@ -5757,6 +5759,22 @@ function pulseHeroStat(id, value) {
   }
 }
 
+const DX_PRIORITY_LIMIT = 6;
+
+/** Ligne de faits d'une annonce : prix · surface · prix au m² · commune. */
+function dxLeadFacts(l) {
+  const parts = [];
+  const price = formatPrice(l);
+  if (price && price !== "—") parts.push(`<b>${escapeHtml(price)}</b>`);
+  if (l.surface) parts.push(`${escapeHtml(String(Math.round(l.surface)))} m²`);
+  const m2 = l.key_facts?.price_m2;
+  if (m2) parts.push(`${escapeHtml(Number(m2).toLocaleString("fr-FR"))} €/m²`);
+  const where = [l.postcode, l.city].filter(Boolean).join(" ");
+  if (where) parts.push(escapeHtml(where));
+  if (l.phone && l.phone !== "—") parts.push(`<span class="dx-fact-ok">Téléphone trouvé</span>`);
+  return parts.map((x) => `<span class="dx-fact">${x}</span>`).join("") || "Détails à compléter";
+}
+
 function renderRadarBriefing({ prefetchMatches = true } = {}) {
   const counts =
     LEADS.length > 0 ? computeLiveRadarCounts(LEADS) : RADAR?.counts || computeLiveRadarCounts([]);
@@ -5790,8 +5808,21 @@ function renderRadarBriefing({ prefetchMatches = true } = {}) {
 
   const greeting = document.getElementById("radar-greeting");
   if (greeting) {
-    const name = RADAR?.agency_name || state.user?.agency_name || "votre agence";
-    greeting.textContent = `Opportunités du marché — ${name}`;
+    const first = (state.user?.first_name || "").trim();
+    greeting.textContent = first ? `Bonjour ${first}` : "Bonjour";
+  }
+  const summaryEl = document.getElementById("dx-summary");
+  if (summaryEl) {
+    const agency = RADAR?.agency_name || state.user?.agency_name || "";
+    const plural = (n) => (n > 1 ? "s" : "");
+    if (!totalOpps) {
+      summaryEl.textContent =
+        "Aucune annonce pour l’instant. La veille cherche sur votre secteur : les premières arrivent ici automatiquement.";
+    } else if (callToday) {
+      summaryEl.textContent = `${callToday} vendeur${plural(callToday)} à appeler en priorité aujourd’hui, sur ${totalOpps} annonce${plural(totalOpps)} suivie${plural(totalOpps)}${agency ? ` pour ${agency}` : ""}.`;
+    } else {
+      summaryEl.textContent = `${totalOpps} annonce${plural(totalOpps)} suivie${plural(totalOpps)}${agency ? ` pour ${agency}` : ""}. Aucun appel urgent aujourd’hui.`;
+    }
   }
   const dateEl = document.getElementById("radar-date");
   if (dateEl) {
@@ -5806,11 +5837,9 @@ function renderRadarBriefing({ prefetchMatches = true } = {}) {
 
   const prioMeta = document.getElementById("radar-prio-meta");
   if (prioMeta) {
-    prioMeta.textContent = totalOpps
-      ? `${totalOpps} opportunité(s) sur votre marché · tri Score Mandat™`
-      : list.length
-        ? `${list.length} vendeur(s) · tri Score Mandat™`
-        : "Classées par Score Mandat™";
+    prioMeta.textContent = list.length
+      ? `Les ${Math.min(list.length, DX_PRIORITY_LIMIT)} premiers, classés par chance de signer le mandat`
+      : "Classés par chance de signer le mandat";
   }
 
   const featuredEl = document.getElementById("radar-hero-featured");
@@ -5823,15 +5852,18 @@ function renderRadarBriefing({ prefetchMatches = true } = {}) {
       const sp = signatureProbability(top);
       featuredEl.hidden = false;
       const topMatch = radarMatchCache.get(top.id);
-      const topMatchHint = topMatch ? ` · ${topMatch.summary}` : "";
+      const hasClients = (m) => m && !/^0 acheteur\(s\) \/ 0 locataire\(s\)/.test(m.summary || "");
+      const topMatchHint = hasClients(topMatch) ? ` · ${topMatch.summary}` : "";
       featuredEl.innerHTML = `
-        <div class="crm-hero-featured-inner" data-id="${top.id}" role="button" tabindex="0">
-          <span class="crm-hero-featured-label">Priorité n°1</span>
-          <div class="crm-hero-featured-score">${renderMandatePill(top, { large: true })}</div>
-          <p class="crm-hero-featured-reco">${escapeHtml(mandateCallRecommendation(ms))}</p>
-          <p class="crm-hero-featured-title">${escapeHtml(top.property_title || top.address || top.owner)}</p>
-          <p class="crm-hero-featured-reason">${escapeHtml(top.mandate_score_reason || "")}${escapeHtml(topMatchHint)}${sp < 10 ? " · Opportunité faible actuellement" : ""}</p>
-          <span class="btn btn-primary btn-sm">Ouvrir la fiche</span>
+        <div class="crm-hero-featured-inner dx-first-inner" data-id="${top.id}" role="button" tabindex="0">
+          <div class="dx-first-score">${renderMandatePill(top, { large: true })}</div>
+          <div class="dx-first-body">
+            <span class="dx-first-label">Votre priorité n°1</span>
+            <p class="dx-first-title">${escapeHtml(top.property_title || top.address || top.owner)}</p>
+            <p class="dx-first-facts">${dxLeadFacts(top)}</p>
+            <p class="dx-first-reason">${escapeHtml(mandateCallRecommendation(ms))}${top.mandate_score_reason ? " · " + escapeHtml(top.mandate_score_reason) : ""}${escapeHtml(topMatchHint)}${sp < 10 ? " · chance faible pour l’instant" : ""}</p>
+          </div>
+          <span class="btn btn-primary dx-first-cta">Ouvrir la fiche</span>
         </div>`;
       const inner = featuredEl.querySelector(".crm-hero-featured-inner");
       const openTop = () => openDrawer(parseInt(top.id, 10));
@@ -5851,44 +5883,53 @@ function renderRadarBriefing({ prefetchMatches = true } = {}) {
   const prioEl = document.getElementById("radar-priorities");
   if (prioEl) {
     if (!list.length) {
-      prioEl.innerHTML = `<div class="empty-state"><p>Ajoutez une source ou lancez un crawl pour détecter les opportunités de votre marché.</p></div>`;
+      prioEl.innerHTML = `
+        <div class="dx-empty">
+          <strong>Pas encore d’annonce sur votre secteur</strong>
+          <p>La veille tourne toute seule. Vérifiez votre ville et vos portails pour qu’elle cherche au bon endroit.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="dx-empty-btn">Régler ma veille</button>
+        </div>`;
+      prioEl.querySelector("#dx-empty-btn")?.addEventListener("click", () => switchView("crawler"));
     } else {
-      prioEl.innerHTML = list
-        .map(
-          (l) => {
+      const shown = list.slice(0, DX_PRIORITY_LIMIT);
+      const rest = Math.max(0, (totalOpps || list.length) - shown.length);
+      prioEl.innerHTML =
+        shown
+          .map((l, idx) => {
             const ms = l.mandate_score || 0;
             const freshBadge = leadOriginBadgeHtml(l);
-            const estimatedChip = leadEstimatedChipHtml(l);
-            const alsoOn = (l._also_on && l._portal_count > 1)
-              ? `<span class="also-on-badge" title="Même bien détecté sur plusieurs portails">Aussi sur ${l._portal_count} portails</span>`
-              : "";
             const match = radarMatchCache.get(l.id);
-            const matchHint = match
-              ? `<span class="radar-priority-reco">Match clients: ${escapeHtml(match.summary)}</span>`
-              : `<span class="radar-priority-reco">Match clients: analyse en cours…</span>`;
+            const matchHint = match && !/^0 acheteur\(s\) \/ 0 locataire\(s\)/.test(match.summary || "")
+              ? `<span class="dx-row-match">Clients intéressés : ${escapeHtml(match.summary)}</span>`
+              : "";
             return `
-        <div class="radar-priority-row" data-id="${l.id}">
-          <div class="radar-priority-main">
-            ${renderMandatePill(l, { large: true })}
-            <div>
-              <div class="radar-priority-title">${escapeHtml(l.property_title || l.address || l.owner)} ${freshBadge}${alsoOn}${estimatedChip}</div>
-              <div class="radar-priority-meta">${escapeHtml(l.mandate_score_reason || "")} · ${formatPrice(l)} ${renderDvfBadge(l)}</div>
-              <span class="radar-priority-reco">${escapeHtml(mandateCallRecommendation(ms))}</span>
-              ${matchHint}
-            </div>
+        <div class="radar-priority-row dx-row" data-id="${l.id}" role="button" tabindex="0">
+          <span class="dx-row-rank">${idx + 1}</span>
+          ${renderMandatePill(l, { large: true })}
+          <div class="dx-row-body">
+            <div class="dx-row-title">${escapeHtml(l.property_title || l.address || l.owner)} ${freshBadge}</div>
+            <div class="dx-row-facts">${dxLeadFacts(l)}</div>
+            <div class="dx-row-why">${escapeHtml(mandateCallRecommendation(ms))}${l.mandate_score_reason ? " · " + escapeHtml(l.mandate_score_reason) : ""}</div>
+            ${matchHint}
           </div>
-          <button type="button" class="btn btn-ghost btn-sm radar-open-btn">Appeler</button>
+          <span class="dx-row-go radar-open-btn" aria-hidden="true">›</span>
         </div>`;
-          },
-        )
-        .join("");
+          })
+          .join("") +
+        (rest
+          ? `<button type="button" class="dx-more" id="dx-more-btn">Voir les ${rest} autre${rest > 1 ? "s" : ""} annonce${rest > 1 ? "s" : ""}</button>`
+          : "");
       prioEl.querySelectorAll(".radar-priority-row").forEach((row) => {
-        row.addEventListener("click", (e) => {
-          if (e.target.closest(".radar-open-btn") || e.target === row) {
-            openDrawer(parseInt(row.dataset.id, 10));
+        const open = () => openDrawer(parseInt(row.dataset.id, 10));
+        row.addEventListener("click", open);
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
           }
         });
       });
+      prioEl.querySelector("#dx-more-btn")?.addEventListener("click", () => switchView("leads"));
     }
   }
 
@@ -5896,7 +5937,7 @@ function renderRadarBriefing({ prefetchMatches = true } = {}) {
   if (alertsEl) {
     const alerts = RADAR?.alerts || [];
     if (!alerts.length) {
-      alertsEl.innerHTML = `<div class="empty-state"><p>Aucune alerte pour le moment</p></div>`;
+      alertsEl.innerHTML = `<p class="dx-quiet">Rien à signaler. Baisses de prix et retours sur le marché s’afficheront ici.</p>`;
     } else {
       alertsEl.innerHTML = alerts
         .slice(0, 8)
@@ -5904,7 +5945,7 @@ function renderRadarBriefing({ prefetchMatches = true } = {}) {
           (a) => `
         <div class="radar-alert radar-alert-${a.priority}" data-lead-id="${a.lead_id || ""}">
           <strong>${escapeHtml(a.title)}</strong>
-          <p>${escapeHtml(a.message)}</p>
+          ${a.message ? `<p>${escapeHtml(a.message)}</p>` : ""}
         </div>`,
         )
         .join("");
@@ -6410,7 +6451,7 @@ function setupRadar() {
 function renderActivity() {
   const container = document.getElementById("activity-feed");
   if (!ACTIVITIES.length) {
-    container.innerHTML = `<div class="empty-state"><p>Aucune activité — lancez un crawl pour commencer</p></div>`;
+    container.innerHTML = `<p class="dx-quiet">Vos appels, rendez-vous et nouvelles annonces apparaîtront ici.</p>`;
     return;
   }
 
@@ -6433,11 +6474,15 @@ function renderActivity() {
 function renderSourceChart() {
   const container = document.getElementById("source-chart");
   if (!SOURCE_STATS.length || SOURCE_STATS.every((s) => s.count === 0)) {
-    container.innerHTML = `<div class="empty-state"><p>Aucune source n'a encore produit de leads</p></div>`;
+    container.innerHTML = `<p class="dx-quiet">Aucun portail n’a encore remonté d’annonce.</p>`;
     return;
   }
 
-  container.innerHTML = SOURCE_STATS.map(
+  // Seuls les portails qui ont remonté des annonces, les plus productifs d'abord.
+  const productive = SOURCE_STATS.filter((s) => s.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
+  container.innerHTML = productive.map(
     (s) => `
     <div class="source-bar-item">
       <div class="source-bar-header">
@@ -8684,8 +8729,8 @@ const ONBOARDING_STEPS = [
     step: 3,
     view: "dashboard",
     spotId: "onboarding-spot-3",
-    barTitle: "Consultez le briefing — qui appeler en premier",
-    barGoto: "Voir le briefing",
+    barTitle: "Regardez qui appeler en premier",
+    barGoto: "Voir l’accueil",
   },
 ];
 

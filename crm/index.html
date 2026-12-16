@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/crm/assets/css/transactions.css?v=2">
   <link rel="stylesheet" href="/crm/assets/css/mobile.css?v=41b">
   <link rel="stylesheet" href="/crm/assets/css/app-2026.css?v=4">
+  <link rel="stylesheet" href="/crm/assets/css/dashboard-2026.css?v=1">
 </head>
 <body>
   <!-- Écran de chargement Veliora : logo animé, fond immobilier et messages
@@ -93,7 +94,7 @@
         <!-- Accès quotidien -->
         <button class="nav-item active" data-view="dashboard">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          Briefing
+          Accueil
         </button>
         <button class="nav-item" data-view="leads">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
@@ -215,8 +216,8 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
             <div class="header-titles">
-              <div class="header-title" id="header-title">Score Mandat™</div>
-              <div class="header-subtitle" id="header-subtitle">Opportunités du marché</div>
+              <div class="header-title" id="header-title">Accueil</div>
+              <div class="header-subtitle" id="header-subtitle">Votre journée en un coup d’œil</div>
             </div>
           </div>
           <div class="header-center">
@@ -303,7 +304,7 @@
         </div>
 
         <!-- Radar / Briefing -->
-        <div class="view active" id="view-dashboard">
+        <div class="view active dx" id="view-dashboard">
           <aside class="onboarding-spot" id="onboarding-spot-3" data-onboarding-step="3" hidden>
             <div class="onboarding-spot-inner">
               <div class="onboarding-spot-head">
@@ -316,95 +317,101 @@
             </div>
           </aside>
 
-          <section class="crm-howto" id="crm-howto" aria-label="Comment Veliora fonctionne">
-            <button type="button" class="crm-howto-close" id="crm-howto-close" title="Masquer ce guide" aria-label="Fermer">×</button>
-            <div class="crm-howto-head">
-              <span class="crm-howto-kicker">Comment Veliora fonctionne</span>
-              <h2>De la veille au mandat signé — en 4 étapes</h2>
+          <!-- 1. Accueil : où j'en suis, en une phrase -->
+          <header class="dx-head">
+            <div class="dx-head-text">
+              <p class="dx-date" id="radar-date"></p>
+              <h1 class="dx-title" id="radar-greeting">Bonjour</h1>
+              <p class="dx-summary" id="dx-summary">Chargement de votre secteur…</p>
             </div>
-            <ol class="crm-howto-steps">
-              <li class="crm-howto-step" data-step="crawler">
-                <span class="crm-howto-num">1</span>
-                <div class="crm-howto-step-body">
-                  <strong>Configurer vos portails</strong>
-                  <p>Indiquez votre ville et les sites à suivre (Leboncoin, SeLoger, PAP…). Veliora récupère les nouvelles annonces pour vous.</p>
-                  <button type="button" class="crm-howto-link" data-howto-goto="crawler">Ouvrir mes portails →</button>
-                </div>
-              </li>
-              <li class="crm-howto-step" data-step="leads">
-                <span class="crm-howto-num">2</span>
-                <div class="crm-howto-step-body">
-                  <strong>Lire le Score Mandat™</strong>
-                  <p>Chaque annonce est notée /100 selon ancienneté, baisses de prix, DVF, joignabilité. Les plus chaudes remontent en tête.</p>
-                  <button type="button" class="crm-howto-link" data-howto-goto="leads">Voir mes prospects →</button>
-                </div>
-              </li>
-              <li class="crm-howto-step" data-step="playbook">
-                <span class="crm-howto-num">3</span>
-                <div class="crm-howto-step-body">
-                  <strong>Appeler avec le script</strong>
-                  <p>Pour chaque vendeur, Veliora génère un script d'appel personnalisé, un SMS, un email et le bon créneau pour appeler.</p>
-                  <button type="button" class="crm-howto-link" data-howto-goto="playbook">Scripts d'appel →</button>
-                </div>
-              </li>
-              <li class="crm-howto-step" data-step="mandates">
-                <span class="crm-howto-num">4</span>
-                <div class="crm-howto-step-body">
-                  <strong>Signer le mandat</strong>
-                  <p>Mandat de vente ou location pré-rempli, à imprimer ou à envoyer à signer. Suivi pipeline du premier contact à la signature.</p>
-                  <button type="button" class="crm-howto-link" data-howto-goto="mandates">Mandats →</button>
-                </div>
-              </li>
-            </ol>
+            <div class="dx-head-actions">
+              <button type="button" class="btn btn-primary" id="dx-call-btn">Voir qui appeler</button>
+              <button type="button" class="btn btn-secondary" id="dx-analyze-btn">Analyser une annonce</button>
+            </div>
+          </header>
+
+          <!-- 2. Les trois chiffres du jour -->
+          <section class="dx-kpis" aria-label="Chiffres du jour">
+            <button type="button" class="dx-kpi dx-kpi-main" id="dx-kpi-call" data-dx-scroll="dx-priorities">
+              <span class="dx-kpi-n" id="radar-hero-call-today">0</span>
+              <span class="dx-kpi-l">à appeler aujourd’hui</span>
+              <span class="dx-kpi-h">Les vendeurs les plus susceptibles de signer</span>
+            </button>
+            <button type="button" class="dx-kpi radar-stat" data-filter="nouveau">
+              <span class="dx-kpi-n" id="radar-count-new">0</span>
+              <span class="dx-kpi-l">nouvelles annonces</span>
+              <span class="dx-kpi-h">Particuliers repérés par la veille</span>
+            </button>
+            <button type="button" class="dx-kpi" data-dx-view="leads">
+              <span class="dx-kpi-n" id="radar-total-opps">0</span>
+              <span class="dx-kpi-l">annonces suivies</span>
+              <span class="dx-kpi-h">Tout votre secteur</span>
+            </button>
           </section>
 
-          <section class="crm-dashboard-hero" id="crm-dashboard-hero" aria-label="Score Mandat et opportunités du marché">
-            <div class="crm-hero-copy">
-              <span class="crm-hero-kicker">Chaque matin</span>
-              <h2 class="crm-hero-title" id="radar-greeting">Briefing du marché</h2>
-              <p class="crm-hero-date radar-date" id="radar-date"></p>
-              <p class="crm-hero-tagline">Qui appeler en premier, pourquoi, et avec quels arguments — sur votre secteur.</p>
-              <div class="crm-hero-stats">
-                <div class="crm-hero-stat">
-                  <span class="n" id="radar-total-opps">0</span>
-                  <span class="l">sur votre marché</span>
-                </div>
-                <div class="crm-hero-stat hot">
-                  <span class="n" id="radar-hero-hot">0</span>
-                  <span class="l">Score ≥ 85</span>
-                </div>
-                <div class="crm-hero-stat">
-                  <span class="n" id="radar-hero-call-today">0</span>
-                  <span class="l">à appeler aujourd'hui</span>
-                </div>
+          <!-- 3. État de la veille, en clair -->
+          <section class="dx-veille" id="dx-veille" data-state="loading" aria-live="polite">
+            <span class="dx-veille-dot" aria-hidden="true"></span>
+            <div class="dx-veille-text">
+              <strong id="dx-veille-title">Veille</strong>
+              <span id="dx-veille-desc">Vérification en cours…</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-dx-view="crawler" id="dx-veille-btn">Gérer</button>
+          </section>
+
+          <!-- 4. La priorité n°1 -->
+          <section class="dx-first" id="radar-hero-featured" hidden></section>
+
+          <!-- 5. La liste d'appels -->
+          <section class="dx-block" id="dx-priorities">
+            <div class="dx-block-head">
+              <div>
+                <h2 class="dx-block-title">À appeler en priorité</h2>
+                <p class="dx-block-meta" id="radar-prio-meta">Classés par chance de signer le mandat</p>
               </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-dx-view="leads">Tout voir</button>
             </div>
-            <div class="crm-hero-featured" id="radar-hero-featured" hidden></div>
+            <div class="dx-chips" role="group" aria-label="Filtrer par signal">
+              <button type="button" class="dx-chip radar-stat" data-filter="sans-agence">Sans agence <b id="radar-count-sans-agence">0</b></button>
+              <button type="button" class="dx-chip radar-stat" data-filter="price-drop">Baisses de prix <b id="radar-count-drops">0</b></button>
+              <button type="button" class="dx-chip radar-stat" data-filter="hot-mandate">Score élevé <b id="radar-count-hot">0</b></button>
+              <button type="button" class="dx-chip radar-stat" data-filter="dvf-sous-marche">Sous le marché <b id="radar-count-dvf">0</b></button>
+            </div>
+            <div class="dx-list radar-priority-list" id="radar-priorities"></div>
           </section>
 
-          <div class="radar-briefing-header">
-            <div>
-              <span class="v-label" style="margin:0">Signaux du marché</span>
-              <p class="radar-section-hint">Filtrez les opportunités par signal détecté sur vos portails</p>
-            </div>
-            <div class="radar-briefing-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="radar-settings-btn" title="Territoire cible">Territoire</button>
-              <button type="button" class="btn btn-primary btn-sm" id="radar-playbook-btn" title="Scripts d'appel">Scripts d'appel</button>
-            </div>
+          <!-- 6. Le reste, replié par défaut sur mobile -->
+          <div class="dx-grid">
+            <section class="dx-block dx-block-sm">
+              <div class="dx-block-head"><h2 class="dx-block-title">Alertes</h2></div>
+              <div class="dx-scroll" id="radar-alerts"></div>
+            </section>
+            <section class="dx-block dx-block-sm">
+              <div class="dx-block-head">
+                <h2 class="dx-block-title">Mes portails</h2>
+                <button type="button" class="btn btn-ghost btn-sm" data-dx-view="crawler">Gérer</button>
+              </div>
+              <div class="source-bars" id="source-chart"></div>
+            </section>
+            <section class="dx-block dx-block-sm">
+              <div class="dx-block-head"><h2 class="dx-block-title">Activité récente</h2></div>
+              <div class="dx-scroll" id="activity-feed"></div>
+            </section>
           </div>
 
-          <!-- Tableau de bord ROI mensuel -->
-          <div class="roi-banner" id="roi-banner" hidden>
+          <!-- Résultats du mois (affiché quand il y a des données) -->
+          <div class="roi-banner dx-roi" id="roi-banner" hidden>
+            <div class="dx-block-head"><h2 class="dx-block-title">Votre mois</h2></div>
             <div class="roi-banner-inner">
               <div class="roi-banner-funnel">
                 <div class="roi-funnel-step">
                   <span class="roi-funnel-n" id="roi-calls">—</span>
-                  <span class="roi-funnel-l">appels ce mois</span>
+                  <span class="roi-funnel-l">appels</span>
                 </div>
                 <span class="roi-funnel-arrow" aria-hidden="true">→</span>
                 <div class="roi-funnel-step">
                   <span class="roi-funnel-n" id="roi-rdvs">—</span>
-                  <span class="roi-funnel-l">RDV</span>
+                  <span class="roi-funnel-l">rendez-vous</span>
                 </div>
                 <span class="roi-funnel-arrow" aria-hidden="true">→</span>
                 <div class="roi-funnel-step hot">
@@ -419,81 +426,23 @@
             </div>
           </div>
 
-          <div class="stats-grid radar-stats">
-            <div class="stat-card sky radar-stat" data-filter="sans-agence">
-              <div class="stat-header">
-                <span class="stat-label">Sans agence</span>
-              </div>
-              <div class="stat-value" id="radar-count-sans-agence">0</div>
-              <div class="stat-change">Particuliers détectés</div>
+          <!-- Aide : comment ça marche -->
+          <section class="dx-help" id="crm-howto" aria-label="Comment Veliora fonctionne">
+            <div class="dx-block-head">
+              <h2 class="dx-block-title">Comment ça marche</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="crm-howto-close" title="Masquer ce guide">Masquer</button>
             </div>
-            <div class="stat-card amber radar-stat" data-filter="nouveau">
-              <div class="stat-header">
-                <span class="stat-label">Nouveaux</span>
-              </div>
-              <div class="stat-value" id="radar-count-new">0</div>
-              <div class="stat-change">À traiter en priorité</div>
-            </div>
-            <div class="stat-card rose radar-stat" data-filter="price-drop">
-              <div class="stat-header">
-                <span class="stat-label">Baisses de prix</span>
-              </div>
-              <div class="stat-value" id="radar-count-drops">0</div>
-              <div class="stat-change">Vendeurs potentiellement motivés</div>
-            </div>
-            <div class="stat-card gold radar-stat" data-filter="hot-mandate">
-              <div class="stat-header">
-                <span class="stat-label">Score Mandat™ élevé</span>
-              </div>
-              <div class="stat-value" id="radar-count-hot">0</div>
-              <div class="stat-change">≥ 85 — priorité appel</div>
-            </div>
-            <div class="stat-card teal radar-stat" data-filter="dvf-sous-marche">
-              <div class="stat-header">
-                <span class="stat-label">Sous marché DVF</span>
-              </div>
-              <div class="stat-value" id="radar-count-dvf">0</div>
-              <div class="stat-change">vs ventes récentes Etalab</div>
-            </div>
-          </div>
+            <ol class="dx-steps">
+              <li><button type="button" data-howto-goto="crawler"><span>1</span><strong>Choisir sa ville</strong><em>La veille cherche les annonces pour vous.</em></button></li>
+              <li><button type="button" data-howto-goto="leads"><span>2</span><strong>Lire le score</strong><em>Les vendeurs les plus chauds remontent en tête.</em></button></li>
+              <li><button type="button" data-howto-goto="playbook"><span>3</span><strong>Appeler</strong><em>Script, SMS et email prêts pour chaque vendeur.</em></button></li>
+              <li><button type="button" data-howto-goto="mandates"><span>4</span><strong>Signer</strong><em>Mandat pré-rempli, suivi jusqu’à la vente.</em></button></li>
+            </ol>
+          </section>
 
-          <div class="grid-2-1">
-            <div class="card card-market-opps">
-              <div class="card-header">
-                <div>
-                  <span class="card-title">Opportunités du marché</span>
-                  <span class="card-meta" id="radar-prio-meta">Classées par Score Mandat™</span>
-                </div>
-                <button class="btn btn-ghost" onclick="switchView('leads')">Toute la liste →</button>
-              </div>
-              <div class="card-body radar-priority-list" id="radar-priorities"></div>
-            </div>
-            <div class="card">
-              <div class="card-header">
-                <span class="card-title">Alertes marché</span>
-              </div>
-              <div class="card-body" id="radar-alerts"></div>
-            </div>
-          </div>
-
-          <div class="grid-2-1">
-            <div class="card">
-              <div class="card-header">
-                <span class="card-title">Activité récente</span>
-              </div>
-              <div class="card-body" id="activity-feed"></div>
-            </div>
-            <div class="card">
-              <div class="card-header">
-                <span class="card-title">Mes portails</span>
-                <button class="btn btn-ghost" onclick="switchView('crawler')">Tout voir →</button>
-              </div>
-              <div class="card-body">
-                <div class="source-bars" id="source-chart"></div>
-              </div>
-            </div>
-          </div>
-
+          <span id="radar-hero-hot" hidden>0</span>
+          <button type="button" id="radar-settings-btn" hidden>Territoire</button>
+          <button type="button" id="radar-playbook-btn" hidden>Scripts d’appel</button>
           <div class="card" style="display:none">
             <div class="card-body">
               <table class="leads-table"><tbody id="dashboard-top-leads"></tbody></table>
@@ -1571,7 +1520,7 @@
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
 
   <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Navigation principale">
-    <button type="button" data-view="dashboard" class="active"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Briefing</button>
+    <button type="button" data-view="dashboard" class="active"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Accueil</button>
     <button type="button" data-view="leads"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Prospects</button>
     <button type="button" data-view="crawler"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"/></svg>Portails</button>
     <button type="button" data-view="pipeline"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2"/></svg>Pipeline</button>
@@ -1589,8 +1538,9 @@
   <script src="/crm/assets/js/portal.js?v=1"></script>
   <script src="/crm/assets/js/transactions.js?v=3"></script>
   <script src="/crm/assets/js/key-facts.js?v=3"></script>
-  <script src="/crm/assets/js/app.js?v=96"></script>
+  <script src="/crm/assets/js/app.js?v=97"></script>
   <script src="/crm/assets/js/ai.js?v=6"></script>
+  <script src="/crm/assets/js/dashboard-2026.js?v=1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/crm/sw.js?v=11", { scope: "/crm" }).then((reg) => {

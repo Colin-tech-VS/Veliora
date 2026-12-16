@@ -212,6 +212,26 @@ Causes trouvées en rejouant la veille en local sur une vraie commune (Chaville)
   démarrage (`purge_invented_streets`, journal « Adresses inventées effacées »).
 - Tests : `tests/test_address_quality.py`.
 
+## Passage 11 (2026-12-16) — refonte du tableau de bord après connexion (« Accueil »)
+
+- Demande : « revoie complètement le design de la partie après connexion, le dashboard client (plus UX friendly) ».
+- `crm/index.html` : `#view-dashboard` entièrement restructuré (classe `.dx`), une seule colonne de lecture :
+  bonjour + phrase de synthèse + 2 boutons → 3 chiffres du jour → état de la veille en clair → priorité n°1 →
+  liste « À appeler en priorité » (6 lignes, filtres en pastilles) → Alertes / Mes portails / Activité →
+  « Votre mois » (si données) → « Comment ça marche » (4 étapes, masquable).
+  Les identifiants attendus par `app.js` sont conservés (`radar-*`, `roi-*`, `activity-feed`, `source-chart`, `crm-howto`).
+- Nouveaux fichiers : `crm/assets/css/dashboard-2026.css` (chargé après `app-2026.css`),
+  `crm/assets/js/dashboard-2026.js` (raccourcis + bandeau de veille via `/api/crawler/status`).
+- `crm/assets/js/app.js` : `renderRadarBriefing` (salutation, synthèse, lignes `dx-row`, `dxLeadFacts`), états vides
+  rédigés, « Mes portails » limité aux portails productifs, vue renommée « Accueil » (ex-« Briefing »).
+- Bruit retiré : bandeau des modes (`#product-modes`) et légende de parcours (`#ux-workflow`) masqués ;
+  widget flottant de veille masqué sur l'accueil ; plus de messages empilés à la reprise d'une veille.
+- Correctif annexe : `crm/ai/storage.py::ensure_ai_tables` protégé par un verrou (erreur 500 sur
+  `/api/ai/conversations` juste après un démarrage, vue dans les journaux Railway).
+- Vérifié par captures (390 px et 1440 px) : pas de débordement horizontal, aucune erreur console,
+  clic sur une ligne → fiche ouverte. Cache hors ligne : `veliora-crm-v17`.
+- Reste possible : appliquer le même langage (`.dx-*`) aux vues Prospects, Portails, Pipeline.
+
 ## Tester en local
 
 ```bash
