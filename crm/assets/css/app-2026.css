@@ -558,3 +558,96 @@ h1, h2, .header-title, .modal h2, .drawer h2 { letter-spacing: -0.015em; }
   font-weight: 700;
   letter-spacing: 0;
 }
+
+/* ─── Fiche d'un bien sur téléphone : plein écran, lisible, actions repliées ─── */
+@media (max-width: 900px) {
+  #lead-drawer.drawer {
+    top: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  #lead-drawer .drawer-header {
+    padding: calc(0.7rem + env(safe-area-inset-top, 0px)) 1rem 0.7rem;
+    gap: 0.75rem;
+  }
+  #lead-drawer #drawer-title { font-size: 1.15rem !important; line-height: 1.25; }
+  #lead-drawer #drawer-close { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--hx-accent-soft, #f3e6d2); }
+
+  /* Le contenu prend toute la hauteur disponible. */
+  #lead-drawer .drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    padding-bottom: 1.25rem;
+  }
+
+  /* Tailles de texte : rien sous 13 px. */
+  #lead-drawer .drawer-section-title,
+  #lead-drawer .drawer-mandate-kicker,
+  #lead-drawer .kf-label,
+  #lead-drawer .lead-journey-title,
+  #lead-drawer .lead-journey-progress-label,
+  #lead-drawer .lead-journey-next-kicker,
+  #lead-drawer .match-reco-badge,
+  #lead-drawer .dvf-badge,
+  #lead-drawer .badge,
+  #lead-drawer .score-pill,
+  #lead-drawer .score-max { font-size: 13px; letter-spacing: 0.04em; }
+  #lead-drawer .kf-hint,
+  #lead-drawer .kf-quality,
+  #lead-drawer .kf-missing,
+  #lead-drawer .drawer-mandate-hint,
+  #lead-drawer .match-reco-text,
+  #lead-drawer .match-diagnostics li,
+  #lead-drawer .form-hint,
+  #lead-drawer .form-hint strong,
+  #lead-drawer .lead-outcome-label,
+  #lead-drawer .lead-journey-notes,
+  #lead-drawer .lead-journey-notes strong,
+  #lead-drawer .lead-journey-notes em,
+  #lead-drawer .dvf-context,
+  #lead-drawer .drawer-dvf-block,
+  #lead-drawer .drawer-dvf-block strong,
+  #lead-drawer .drawer-dvf-block a { font-size: 14px; line-height: 1.5; }
+  #lead-drawer .drawer-body .btn,
+  #lead-drawer .drawer-body .btn-sm { font-size: 14px; min-height: 42px; }
+
+  /* Barre d'actions : une ligne de statuts + les deux actions principales.
+     Le reste s'ouvre avec « Plus d'actions ». */
+  #lead-drawer .drawer-actions.drawer-actions-stack {
+    flex: none;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.6rem 0.8rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    max-height: 62dvh;
+    overflow-y: auto;
+  }
+  #lead-drawer .drawer-pipeline-btns {
+    order: 1;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    gap: 0.4rem;
+    margin: 0;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  #lead-drawer .drawer-pipeline-btns::-webkit-scrollbar { display: none; }
+  #lead-drawer .drawer-pipeline-btns .btn { flex: none !important; width: auto !important; padding-inline: 1rem; font-size: 13.5px; min-height: 38px; white-space: nowrap; }
+  #lead-drawer .drawer-actions-primary { order: 2; display: flex; width: 100%; }
+  #lead-drawer .drawer-actions-primary .btn { flex: 1 1 0 !important; font-size: 15px; min-height: 48px; }
+  #lead-drawer .drawer-portal-actions { order: 3; display: none; flex-direction: row; gap: 0.45rem; margin: 0; padding: 0; border: 0; }
+  #lead-drawer .drawer-portal-actions .btn { flex: 1 1 0 !important; width: auto; font-size: 14px; min-height: 44px; }
+  #lead-drawer .drawer-actions-secondary { order: 4; }
+  #lead-drawer .drawer-actions-secondary .btn { flex: 1 1 45%; font-size: 14px; min-height: 44px; }
+  #lead-drawer #drawer-delete-lead-btn { order: 5; display: none; font-size: 14px; min-height: 44px; }
+  #lead-drawer .drawer-actions:has(#drawer-actions-secondary.open) .drawer-portal-actions { display: flex; }
+  #lead-drawer .drawer-actions:has(#drawer-actions-secondary.open) #drawer-delete-lead-btn { display: inline-flex; }
+}
+
+/* Pas de liseré bronze sur le bloc « Rapprochement » de la fiche. */
+.drawer-matches--featured { border-color: var(--v-border, rgba(21, 32, 43, 0.1)); box-shadow: none; }

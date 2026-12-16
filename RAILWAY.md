@@ -289,6 +289,14 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   - Tests : `tests/test_live_frame.py` (113 tests OK). Vérifié en local avec une vraie capture du robot.
   - Limites : pas de vue quand une page est lue sans navigateur ; le fichier de capture est commun à
     toutes les agences (pages publiques d'annonces uniquement).
+- **Fiche d'un bien sur téléphone** : c'était une demi-feuille où le contenu n'avait que 345 px sur 844
+  (les boutons prenaient la moitié de l'écran) et 52 textes sous 13 px. Dans `app-2026.css` (bloc
+  `max-width: 900px`, sélecteur `#lead-drawer`) : plein écran, contenu 664 px, aucun texte sous 13 px,
+  barre d'actions réduite à une ligne de statuts défilante + « Appeler » / « Plus d'actions » (le reste
+  s'ouvre avec ce bouton, via `:has(#drawer-actions-secondary.open)`). Liseré bronze du bloc
+  « Rapprochement » retiré. `app-2026.css?v=7`, cache `veliora-crm-v20`.
+- **Passage 13 poussé sur `main`** (commit 9989ef7) à la demande du client ; la fiche plein écran est en
+  commit local, non poussée.
 - **Consigne du client : ne rien pousser avant son accord** (un push redémarre l'appli et coupe la veille
   en cours ; elle repart seule au démarrage). Commit local uniquement.
 
