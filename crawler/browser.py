@@ -164,8 +164,52 @@ def _playwright_proxy() -> dict | None:
 
 # ─── Capture live (heatmap réel : ce que voit le crawler) ───
 LIVE_FRAME_PATH = Path(__file__).resolve().parent.parent / "data" / "crawl_live.jpg"
+LIVE_URL_PATH = LIVE_FRAME_PATH.with_suffix(".url")
 _live_last_capture = 0.0
 _LIVE_MIN_INTERVAL = 1.1  # throttle : 1 capture / ~1.1 s max (coûteux)
+_live_styled_url = ""
+
+
+def _wait_page_styled(page) -> None:
+    """Attend (brièvement) que les feuilles de style soient appliquées.
+
+    Sans cela la première capture d'une page montre du texte brut, sans mise en forme.
+    Une seule attente par page, bornée à 2,5 s : la veille n'est pas ralentie.
+    """
+    global _live_styled_url
+    try:
+        url = page.url or ""
+    except Exception:
+        return
+    if url == _live_styled_url:
+        return
+    _live_styled_url = url
+    try:
+        page.wait_for_function(
+            """() => document.readyState === 'complete'
+                && Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))
+                     .every(l => !l.href || l.sheet)""",
+            timeout=2500,
+        )
+    except Exception:
+        pass
+
+
+def live_page_label(url: str) -> str:
+    """Adresse affichable (site + chemin, sans paramètres), en ASCII pour un en-tête HTTP."""
+    from urllib.parse import quote, urlsplit
+
+    try:
+        parts = urlsplit(url or "")
+    except ValueError:
+        return ""
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        return ""
+    host = parts.netloc.split("@")[-1]
+    if host.startswith("www."):
+        host = host[4:]
+    label = host + quote(parts.path or "/", safe="/-._~%")
+    return label.encode("ascii", "ignore").decode("ascii")[:160]
 
 
 def capture_live_frame(page) -> None:
@@ -177,11 +221,16 @@ def capture_live_frame(page) -> None:
     _live_last_capture = now
     try:
         LIVE_FRAME_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _wait_page_styled(page)
         tmp = LIVE_FRAME_PATH.with_suffix(".tmp.jpg")
-        page.screenshot(path=str(tmp), type="jpeg", quality=50, full_page=False, timeout=4000)
+        page.screenshot(path=str(tmp), type="jpeg", quality=60, full_page=False, timeout=4000)
         import os as _os
 
         _os.replace(tmp, LIVE_FRAME_PATH)
+        try:
+            LIVE_URL_PATH.write_text(live_page_label(page.url), encoding="ascii")
+        except Exception:
+            pass
     except Exception:
         pass
 

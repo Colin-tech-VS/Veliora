@@ -277,6 +277,18 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   `crm/assets/css/app-2026.css` (bloc `max-width: 900px`) : `.crawl-dock`, `.script-dock`, `.script-panel`
   remontés à 92 px du bas ; le bloc devient une petite pastille (titre, étape, barre, croix — 230 × 62 px).
   Mesuré à 390 px : 20 px d'écart avec la barre. `app-2026.css?v=5`, cache `veliora-crm-v18`.
+- **Vue en direct de la veille** (écran « Veille en cours ») : on ne voyait qu'une bande de 112 px, et la vue
+  disparaissait dès que le robot faisait une pause (image périmée après 12 s, relevé toutes les 5 s).
+  - `crawler/browser.py` : `_wait_page_styled` (attend les feuilles de style, 2,5 s max, une fois par page)
+    avant la capture ; `live_page_label` + fichier `data/crawl_live.url` (site + chemin, sans paramètres).
+  - `app.py::/api/crawler/live-frame` : vue gardée 3 min ; en-têtes `X-Live-State` (new/same/none),
+    `X-Live-Stamp`, `X-Live-Age`, `X-Live-Url` ; `?since=` évite de renvoyer la même image.
+  - `crm/assets/js/app.js` : relevé toutes les 2 s, pastille « ● EN DIRECT » si la vue a moins de 15 s,
+    sinon « Vue il y a N s » ; l'adresse réelle s'affiche dans la barre. `app-2026.css` : page entière
+    aux proportions 1366 × 900. `app.js?v=98`, `app-2026.css?v=6`, cache `veliora-crm-v19`.
+  - Tests : `tests/test_live_frame.py` (113 tests OK). Vérifié en local avec une vraie capture du robot.
+  - Limites : pas de vue quand une page est lue sans navigateur ; le fichier de capture est commun à
+    toutes les agences (pages publiques d'annonces uniquement).
 - **Consigne du client : ne rien pousser avant son accord** (un push redémarre l'appli et coupe la veille
   en cours ; elle repart seule au démarrage). Commit local uniquement.
 
@@ -284,5 +296,5 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 107 tests OK ; test_portal_inquiry ignoré sans pytest
+python -m unittest discover -s tests      # 113 tests OK ; test_portal_inquiry ignoré sans pytest
 ```

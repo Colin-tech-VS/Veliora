@@ -2159,16 +2159,42 @@ def api_crawler_live_frame():
     """Dernière capture d'écran du crawler (heatmap live) — JPEG récent ou 204."""
     import time as _t
 
-    from crawler.browser import LIVE_FRAME_PATH
+    from crawler.browser import LIVE_FRAME_PATH, LIVE_URL_PATH
+
+    def _empty(state):
+        r = app.response_class("", status=204)
+        r.headers["X-Live-State"] = state
+        r.headers["Cache-Control"] = "no-store, max-age=0"
+        return r
 
     p = LIVE_FRAME_PATH
     try:
-        if not p.is_file() or _t.time() - p.stat().st_mtime > 12:
-            return ("", 204)
+        if not p.is_file():
+            return _empty("none")
+        mtime = p.stat().st_mtime
     except OSError:
-        return ("", 204)
+        return _empty("none")
+    age = max(0.0, _t.time() - mtime)
+    # Entre deux pages le robot fait des pauses : on garde la dernière vue 3 min,
+    # l'écran affiche son âge au lieu de la faire disparaître.
+    if age > 180:
+        return _empty("none")
+    stamp = f"{mtime:.3f}"
+    if request.args.get("since") == stamp:
+        r = _empty("same")
+        r.headers["X-Live-Age"] = str(int(age))
+        return r
     resp = send_file(str(p), mimetype="image/jpeg")
     resp.headers["Cache-Control"] = "no-store, max-age=0"
+    resp.headers["X-Live-State"] = "new"
+    resp.headers["X-Live-Stamp"] = stamp
+    resp.headers["X-Live-Age"] = str(int(age))
+    try:
+        label = LIVE_URL_PATH.read_text(encoding="ascii").strip()
+        if label:
+            resp.headers["X-Live-Url"] = label[:160]
+    except (OSError, UnicodeError):
+        pass
     return resp
 
 

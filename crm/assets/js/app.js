@@ -4622,16 +4622,23 @@ function updateCrawlActivity(job, site, detail) {
   const phaseEl = document.getElementById("crawl-activity-phase");
   if (phaseEl) phaseEl.textContent = label;
   const urlEl = document.getElementById("crawl-activity-url");
-  if (urlEl) {
+  if (urlEl && !liveFrameUrl) {
     const host = site ? site.toLowerCase().replace(/\s+/g, "") : "site";
     urlEl.textContent = detail ? `${host} › ${detail}` : (job?.message || host).slice(0, 60);
   }
 }
 
-// ─── Heatmap réel : captures live de la page que crawle le bot ───
+// ─── Vue en direct : captures de la page que lit le robot ───
+// Le robot fait des pauses entre deux pages : la dernière vue reste affichée,
+// avec son âge, au lieu de clignoter. Seule une vue récente porte « EN DIRECT ».
+const LIVE_POLL_MS = 2000;
+const LIVE_FRESH_SEC = 15;
 let liveFrameTimer = null;
 let liveFrameMisses = 0;
 let liveFrameObjUrl = null;
+let liveFrameStamp = "";
+let liveFrameSeenAt = 0; // heure locale (ms) à laquelle la vue a été prise
+let liveFrameUrl = "";
 
 function hideLiveFrame() {
   const img = document.getElementById("crawl-activity-img");
@@ -4643,6 +4650,27 @@ function hideLiveFrame() {
   }
   panel?.classList.remove("has-live");
   if (badge) badge.hidden = true;
+  liveFrameStamp = "";
+  liveFrameUrl = "";
+}
+
+function liveAgeLabel(sec) {
+  if (sec < 60) return `Vue il y a ${Math.max(1, Math.round(sec))} s`;
+  return `Vue il y a ${Math.round(sec / 60)} min`;
+}
+
+function refreshLiveBadge() {
+  const badge = document.getElementById("crawl-activity-live");
+  if (!badge || !liveFrameStamp) return;
+  const age = Math.max(0, (Date.now() - liveFrameSeenAt) / 1000);
+  const fresh = age <= LIVE_FRESH_SEC;
+  badge.textContent = fresh ? "● EN DIRECT" : liveAgeLabel(age);
+  badge.classList.toggle("is-stale", !fresh);
+  badge.hidden = false;
+  if (liveFrameUrl) {
+    const urlEl = document.getElementById("crawl-activity-url");
+    if (urlEl && urlEl.textContent !== liveFrameUrl) urlEl.textContent = liveFrameUrl;
+  }
 }
 
 function startLiveFramePolling() {
@@ -4651,10 +4679,12 @@ function startLiveFramePolling() {
   const tick = async () => {
     if (!crawlState.active) return;
     try {
-      const res = await fetch(`${API}/crawler/live-frame`, {
+      const qs = liveFrameStamp ? `?since=${encodeURIComponent(liveFrameStamp)}` : "";
+      const res = await fetch(`${API}/crawler/live-frame${qs}`, {
         headers: getAuthHeaders(),
         cache: "no-store",
       });
+      const age = Number(res.headers.get("X-Live-Age") || 0);
       if (res.status === 200) {
         const blob = await res.blob();
         if (blob && blob.size > 0) {
@@ -4669,21 +4699,26 @@ function startLiveFramePolling() {
             img.src = url;
             img.hidden = false;
           }
+          liveFrameStamp = res.headers.get("X-Live-Stamp") || String(Date.now());
+          liveFrameSeenAt = Date.now() - age * 1000;
+          liveFrameUrl = res.headers.get("X-Live-Url") || "";
           document.getElementById("crawl-activity")?.classList.add("has-live");
-          const badge = document.getElementById("crawl-activity-live");
-          if (badge) badge.hidden = false;
           liveFrameMisses = 0;
         }
+      } else if (res.headers.get("X-Live-State") === "same") {
+        liveFrameSeenAt = Date.now() - age * 1000;
+        liveFrameMisses = 0;
       } else {
         liveFrameMisses += 1;
       }
     } catch {
       liveFrameMisses += 1;
     }
-    if (liveFrameMisses >= 5) hideLiveFrame();
-    if (crawlState.active) liveFrameTimer = setTimeout(tick, 5000);
+    if (liveFrameMisses >= 3) hideLiveFrame();
+    else refreshLiveBadge();
+    if (crawlState.active) liveFrameTimer = setTimeout(tick, LIVE_POLL_MS);
   };
-  liveFrameTimer = setTimeout(tick, 1200);
+  liveFrameTimer = setTimeout(tick, 800);
 }
 
 function stopLiveFramePolling() {
