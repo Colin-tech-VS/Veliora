@@ -401,7 +401,7 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
   tension locative INSEE, géocodage IGN (données publiques). **Ne pas reprendre les annonces Fluximmo**
   (contrat : pas de redistribution, pénalité 10 000 €). StartRent n'a ni téléphone ni adresse des annonces.
 
-## Passage 19 — Loyer estimé, rendement brut, logements vacants (non poussé)
+## Passage 19 — Loyer estimé, rendement brut, logements vacants (en ligne le 17/12, commit a3bfa92 sur main)
 
 - Idée reprise de StartRent, avec des données publiques uniquement. Nouveau module `crm/rental.py` :
   « Carte des loyers » 2025 (ANIL, API tabular-api.data.gouv.fr, 4 segments : appartement 1-2 p., 3 p. et +,
