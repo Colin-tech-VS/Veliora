@@ -421,6 +421,17 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 - Tests : `tests/test_rental.py` (154 tests OK, à lancer avec `RENTAL_STATS=off`). Essai réel : Chaville
   (22,97 €/m² appartement, 5,5 % de vacance), Saint-Étienne, Paris 11e, Guéret ; affichage vérifié dans le CRM local.
 
+## Passage 20 — Nouvelle voix off de la démo (non poussé)
+
+- Retour client : la voix Piper était trop robotique. Refaite avec **Chatterbox multilingue** (Resemble AI,
+  licence MIT, Hugging Face), timbre pris sur 12 s du corpus **SIWIS** (voix française enregistrée pour la
+  synthèse, CC BY 4.0, jeu `Rcarvalo/siwis-fr-24k`). Tourne sur processeur : ~30 s de calcul pour 5 s de voix.
+- Chaque phrase est générée jusqu'à 3-5 fois et **relue par transcription automatique** (Whisper) ; la prise la
+  plus fidèle au texte est gardée (`tools/demo-video/voice.py`). Les phrases très courtes sortent mal seules
+  (« Un doute ? » fusionnée avec la suivante). « ventes réelles » remplacé par « vraies ventes » (prononciation).
+- Écran réenregistré sur les nouvelles durées : vidéo de 1 min 35 (4,1 Mo). Fichiers servis avec `?v=2`.
+- Limite : je ne peux pas écouter le son ; la fidélité au texte est vérifiée, pas le naturel. À valider à l'oreille.
+
 ## Tester en local
 
 ```bash

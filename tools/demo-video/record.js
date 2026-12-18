@@ -13,7 +13,9 @@ const N = Object.fromEntries(JSON.parse(fs.readFileSync('narration.json')).map(n
   if (await pp.isVisible('text="Masquer"')) await pp.click('text="Masquer"');
   // échauffement de l'assistant (le premier appel est plus lent)
   await pp.evaluate(async () => { try { await fetch('/api/ai/health', { credentials: 'include' }); } catch (e) {} });
-  await pp.waitForTimeout(800);
+  // laisse le temps aux loyers de la commune d'arriver (récupérés en arrière-plan)
+  await pp.evaluate(async () => { try { await fetch('/api/leads', { credentials: 'include', headers: { Authorization: 'Bearer ' + (localStorage.getItem('veliora_token') || '') } }); } catch (e) {} });
+  await pp.waitForTimeout(25000);
   const state = await pre.storageState(); await pre.close();
 
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, storageState: state, recordVideo: { dir: 'raw', size: { width: 1280, height: 720 } } });
