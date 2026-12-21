@@ -304,7 +304,8 @@ CATALOG_SITES: tuple[CatalogSite, ...] = (
         "https://www.entreparticuliers.com",
         "https://www.entreparticuliers.com/immobilier/vente",
         (_host_pat("entreparticuliers.com"),) + tuple(_COMMON_LISTING_PATTERNS),
-        ("/immobilier/vente/{slug}",),
+        # Schéma vérifié (déc. 2026) : /annonces-immobilieres/vente/{ville}-{code postal}
+        ("/annonces-immobilieres/vente/{slug}-{postcode}", "/immobilier/vente/{slug}"),
     ),
     CatalogSite(
         "topannonces",
@@ -537,8 +538,15 @@ def catalog_city_search_candidates(
     parsed = urlparse(site.base_url)
     origin = f"{parsed.scheme}://{parsed.netloc}"
 
+    from crawler.fr_communes import resolve_commune
+
+    row = resolve_commune(city, postcode) or {}
+    cp = (row.get("postcode") or postcode or "").strip()
+    insee = (row.get("code") or "").strip()
     for tpl in site.city_path_templates:
-        path = tpl.format(slug=slug, path_slug=path_slug, city=q_city)
+        if ("{postcode}" in tpl and not cp) or ("{insee}" in tpl and not insee):
+            continue
+        path = tpl.format(slug=slug, path_slug=path_slug, city=q_city, postcode=cp, insee=insee)
         if path.startswith("http"):
             _add(path)
         else:

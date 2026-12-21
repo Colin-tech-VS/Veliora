@@ -421,7 +421,7 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 - Tests : `tests/test_rental.py` (154 tests OK, à lancer avec `RENTAL_STATS=off`). Essai réel : Chaville
   (22,97 €/m² appartement, 5,5 % de vacance), Saint-Étienne, Paris 11e, Guéret ; affichage vérifié dans le CRM local.
 
-## Passage 20 — Nouvelle voix off de la démo (non poussé)
+## Passage 20 — Nouvelle voix off de la démo (en ligne le 21/12, commit 7b46357 sur main)
 
 - Retour client : la voix Piper était trop robotique. Refaite avec **Chatterbox multilingue** (Resemble AI,
   licence MIT, Hugging Face), timbre pris sur 12 s du corpus **SIWIS** (voix française enregistrée pour la
@@ -432,9 +432,52 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 - Écran réenregistré sur les nouvelles durées : vidéo de 1 min 35 (4,1 Mo). Fichiers servis avec `?v=2`.
 - Limite : je ne peux pas écouter le son ; la fidélité au texte est vérifiée, pas le naturel. À valider à l'oreille.
 
+## Passage 21 — Préparation du lancement (non poussé)
+
+**Constat production (journaux du 20 au 21/12)** : la veille n'enregistrait presque rien (1 annonce en 4 jours
+hors ParuVendu). Rejoué en local (navigateur du conteneur : monter une copie MODIFIABLE de `/root/.pki`, sinon
+erreur de certificat du proxy du bac à sable ; propre au bac à sable, pas à la production).
+- **EtreProprio** : pas d'adresse « ville » → page nationale → annonces de Lyon, Lille, Nantes ouvertes une à une
+  puis rejetées. Adresse vérifiée : `/immobilier-vente-{ville}-v{INSEE}` (+ /maison, /appartement). 0 → 9 annonces.
+- **Entre Particuliers** : adresse vérifiée `/annonces-immobilieres/vente/{ville}-{code postal}`. 0 → 6 annonces.
+  Les modèles d'adresse du catalogue acceptent maintenant `{postcode}` et `{insee}`.
+- **Communes accentuées** : `slugify` supprimait les lettres accentuées (« Sèvres » → `s-vres`) → toutes les
+  adresses de recherche des villes accentuées étaient fausses. Corrigé (accents retirés).
+- **Filtre avant ouverture** : une annonce dont l'adresse web nomme une autre commune (nom + code postal/INSEE
+  dans le même segment) n'est plus ouverte (`listing_url_likely_in_city`).
+- **Ville manquante** : annonce validée dans la commune cible mais sans ville extraite → ville renseignée (pas de rue).
+- **Gaspillage** : certificat invalide (`ERR_CERT_*`, ex. bskimmobilier, 1 181 essais) → site mis de côté 6 h ;
+  site qui bloque (ex. bienveo, 24 adresses tentées) → l'exploration s'arrête dès le blocage.
+- Vérifié en local : ParuVendu 50 annonces, LeSiteImmo 25, EtreProprio 9, Entre Particuliers 6 (Chaville).
+  **Ouest-France Immo** renvoie une page anti-robot (« Challenge Validation ») : non contourné, volontairement.
+- Reste connu : ~40 % des fiches EtreProprio/Entre Particuliers rejetées « plusieurs prix/surfaces » (annonces
+  similaires sur la fiche). Les sites d'agences (Century 21, Orpi…) ne sont pas la cible de la pige.
+
+**Site public** : plus de promesse Leboncoin / PAP / SeLoger (ils bloquent les robots) ; sites cités = ceux
+vérifiés (ParuVendu, LeSiteImmo, EtreProprio, Entre Particuliers) ; mention honnête dans « Transparence » et l'Offre.
+Même correction dans le CRM (écran de démarrage, page Veille, aide, « Analyser une annonce »).
+
+**Inscription** : autocomplétion « Sèvres » → Sèvres (92) en premier (nom exact d'abord) ; deux agences peuvent
+porter le même nom (identifiant court + ville, puis numéro) ; seul l'e-mail doit être unique.
+
+**Adresse publique** : `crm.config.public_base_url()` (APP_PUBLIC_URL → SITE_URL → RAILWAY_PUBLIC_DOMAIN) pour
+les retours Stripe, le lien « mot de passe oublié » et les e-mails — plus jamais `localhost` en production.
+Mentions légales : hébergeur Railway Corporation renseigné par défaut (`LEGAL_HOSTING`).
+
+Tests : `tests/test_launch_fixes.py` → **164 tests OK**. Cache SW `veliora-crm-v24`.
+
+### À fournir par le client avant d'encaisser (variables Railway)
+- Paiement : `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` (webhook Stripe vers
+  `/api/billing/webhook`), `STRIPE_PRICE_ID` facultatif (sinon prix 500 € HT/mois créé à la volée),
+  `STRIPE_REQUIRE_PAYMENT=true`.
+- E-mails : `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_USE_TLS`.
+- Domaine : `SITE_URL` et `APP_PUBLIC_URL` = le domaine ; `SUPPORT_EMAIL` / `LEGAL_EMAIL` = adresses qui existent.
+- Mentions légales : `LEGAL_COMPANY_NAME` (raison sociale), `LEGAL_SIRET`, `LEGAL_ADDRESS`.
+- À faire valider : CGV, confidentialité, cadre de la pige (RGPD, démarchage) par un juriste ou la FNAIM.
+
 ## Tester en local
 
 ```bash
 docker build -t veliora-test .            # derrière un proxy : voir le Dockerfile de test dans l'historique
-python -m unittest discover -s tests      # 154 tests OK ; test_portal_inquiry ignoré sans pytest
+python -m unittest discover -s tests      # 164 tests OK ; test_portal_inquiry ignoré sans pytest
 ```

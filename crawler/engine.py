@@ -1589,6 +1589,10 @@ class CrawlerEngine:
             search_referer = adapter.config.base_url
 
         while pages_to_visit and len(all_links) < MAX_LISTING_LINKS and len(visited_pages) < max_browse_pages:
+            # Portail qui bloque ou délai écoulé : on n'essaie pas d'autres pages du même
+            # site (évite des dizaines d'adresses tentées sur un site qui refuse la veille).
+            if self._veille_mode and self._source_timed_out():
+                break
             page_url = pages_to_visit.pop(0)
             norm_page = page_url.split("#")[0].rstrip("/")
             if norm_page in visited_pages:
@@ -1815,6 +1819,8 @@ class CrawlerEngine:
         for page_url in candidates:
             if not page_url or not page_url.startswith("http"):
                 continue
+            if self._veille_mode and self._source_timed_out():
+                break  # portail qui bloque : pas d'autres adresses tentées pendant ce passage
             if job_id:
                 update_crawl_job(
                     job_id,
@@ -2672,6 +2678,11 @@ class CrawlerEngine:
                 job_id,
             )
             return
+        if self._crawl_city and not skip_city_check and not (lead.city or "").strip():
+            # Fiche validée dans la commune cible mais sans ville extraite : on la
+            # renseigne (sinon l'annonce manque aux vues filtrées par ville). Pas de rue.
+            lead.city = self._crawl_city
+            lead.postcode = lead.postcode or self._crawl_postcode or None
 
         coherent, coh_reason = self._coherence_check(
             url, fetched.html, lead, import_mode=import_mode

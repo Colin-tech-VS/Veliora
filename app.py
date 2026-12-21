@@ -2996,15 +2996,14 @@ def api_leads_export():
 
 @app.route("/api/auth/forgot-password", methods=["POST"])
 def api_forgot_password():
-    import os
-
     from crm.auth.service import request_password_reset
+    from crm.config import public_base_url
 
     data = request.get_json(silent=True) or {}
     try:
         result = request_password_reset(
             data.get("email"),
-            app_url=os.getenv("APP_PUBLIC_URL", "http://localhost:8000"),
+            app_url=public_base_url(),
         )
         return jsonify(result)
     except ValueError as exc:

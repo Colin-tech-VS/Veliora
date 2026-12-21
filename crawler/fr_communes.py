@@ -16,7 +16,11 @@ _EMBEDDED_PC_RE = re.compile(r"\((\d{4,5})\)")
 
 
 def slugify(name: str) -> str:
-    return _SLUG_RE.sub("-", (name or "").lower().strip()).strip("-")
+    """« Saint-Étienne » → « saint-etienne » (accents retirés, comme sur les portails)."""
+    nfd = unicodedata.normalize("NFD", (name or "").strip())
+    plain = "".join(c for c in nfd if unicodedata.category(c) != "Mn")
+    plain = plain.replace("œ", "oe").replace("Œ", "oe").replace("æ", "ae").replace("Æ", "ae")
+    return _SLUG_RE.sub("-", plain.lower()).strip("-")
 
 
 def split_city_postcode(value: str | None) -> tuple[str, str | None]:
@@ -69,6 +73,21 @@ def _indexes() -> tuple[list[dict], dict[str, list[dict]], dict[str, list[dict]]
             by_postcode.setdefault(row["postcode"], []).append(row)
 
     return rows, by_slug, by_name, by_postcode
+
+
+@lru_cache(maxsize=1)
+def _by_insee() -> dict[str, dict]:
+    return {r["code"]: r for r in _indexes()[0] if r.get("code")}
+
+
+def communes_for_code(code: str) -> list[dict]:
+    """Communes portant ce code postal ou ce code INSEE (5 chiffres)."""
+    code = (code or "").strip()
+    out = list(_indexes()[3].get(code, []))
+    hit = _by_insee().get(code)
+    if hit and hit not in out:
+        out.append(hit)
+    return out
 
 
 def all_communes() -> list[dict]:
@@ -173,9 +192,9 @@ def search_communes(query: str, *, limit: int = 25, postcode: str | None = None)
             prefix_hits.append(row)
         elif folded_q in fn and len(contains_hits) < limit * 2:
             contains_hits.append(row)
-        if len(prefix_hits) >= limit:
-            break
 
+    # Nom exact d'abord (« Sèvres » avant « Sèvres-Anxaumont »), puis les plus courts.
+    prefix_hits.sort(key=lambda r: (_fold(r["name"]) != folded_q, len(r["name"]), _fold(r["name"])))
     out = prefix_hits[:limit]
     if len(out) < limit:
         seen = {r["code"] for r in out}

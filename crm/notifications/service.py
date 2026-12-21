@@ -27,9 +27,9 @@ _scheduler_lock = threading.Lock()
 
 
 def _app_url() -> str:
-    return (
-        os.getenv("APP_PUBLIC_URL") or os.getenv("SITE_URL") or "https://veliora.fr"
-    ).rstrip("/")
+    from crm.config import public_base_url
+
+    return public_base_url()
 
 
 def _now() -> str:

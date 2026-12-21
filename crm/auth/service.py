@@ -77,11 +77,16 @@ def register_agency(
     pwd_hash = generate_password_hash(password)
 
     with get_connection() as conn:
-        if conn.execute(
-            "SELECT id FROM agencies WHERE email = ? OR slug = ?",
-            (admin_email, slug),
-        ).fetchone():
-            raise ValueError("Cette agence ou cet email existe déjà")
+        if conn.execute("SELECT id FROM agencies WHERE email = ?", (admin_email,)).fetchone():
+            raise ValueError("Un compte existe déjà avec cet email")
+        # Deux agences peuvent porter le même nom (réseaux, franchises) : l'identifiant
+        # court reçoit la ville, puis un numéro, s'il est déjà pris.
+        base_slug = slug
+        n = 1
+        while conn.execute("SELECT id FROM agencies WHERE slug = ?", (slug,)).fetchone():
+            n += 1
+            city_part = _slugify(city.split("(")[0])
+            slug = f"{base_slug}-{city_part}" if n == 2 and city_part else f"{base_slug}-{n}"
 
         from crm.billing.stripe_service import initial_subscription_status
 
@@ -121,7 +126,9 @@ def register_agency(
 
     from crm.email.service import send_welcome_email
 
-    app_url = os.getenv("APP_PUBLIC_URL", "http://localhost:8000")
+    from crm.config import public_base_url
+
+    app_url = public_base_url()
     send_welcome_email(admin_email, agency_name, app_url)
 
     login = login_user(admin_email, password)

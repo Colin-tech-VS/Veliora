@@ -20,6 +20,9 @@ PAUSE_SEC = max(60, int(os.getenv("CRAWL_HOST_PAUSE_SEC", str(6 * 3600)) or 6 * 
 _NETWORK_RE = re.compile(
     r"NAME_NOT_RESOLVED|CONNECTION_TIMED_OUT|CONNECTION_REFUSED|CONNECTION_RESET|"
     r"CONNECTION_CLOSED|ADDRESS_UNREACHABLE|ERR_TIMED_OUT|SSL_PROTOCOL_ERROR|"
+    # Certificat du site invalide (nom, date, autorité) : on ne contourne jamais la
+    # vérification TLS, on met simplement le site de côté au lieu de réessayer sans fin.
+    r"ERR_CERT_[A-Z_]+|CERTIFICATE_VERIFY_FAILED|"
     r"Name or service not known|Temporary failure in name resolution|"
     r"timed out|timeout|HTTP 50[0234]|HTTP 52\d",
     re.I,

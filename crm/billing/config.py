@@ -22,7 +22,9 @@ STRIPE_REQUIRE_PAYMENT = os.getenv("STRIPE_REQUIRE_PAYMENT", "true").strip().low
     "on",
 )
 
-APP_PUBLIC_URL = (os.getenv("APP_PUBLIC_URL") or "http://localhost:8000").rstrip("/")
+from crm.config import public_base_url  # noqa: E402
+
+APP_PUBLIC_URL = public_base_url()
 SUBSCRIPTION_AMOUNT_EUR = int(os.getenv("SUBSCRIPTION_AMOUNT_EUR", "500"))
 SUBSCRIPTION_CURRENCY = (os.getenv("SUBSCRIPTION_CURRENCY") or "eur").lower()
 SUBSCRIPTION_INTERVAL = (os.getenv("SUBSCRIPTION_INTERVAL") or "month").lower()

@@ -6,6 +6,7 @@ import re
 from urllib.parse import quote, urlencode, urlparse, parse_qs, urlunparse
 
 from crawler.fr_communes import (
+    communes_for_code,
     department_code_from_path_slug,
     path_slug_for_city,
     resolve_commune,
@@ -16,6 +17,22 @@ from crawler.portals import resolve_base_portal_id
 
 _CITY_SLUG = re.compile(r"[^a-z0-9]+")
 _DEPT_IN_PATH = re.compile(r"-((?:\d{2,3}|2[ab]))(?:\.html)?$", re.I)
+_CODE_IN_SEG = re.compile(r"(?<![0-9])v?(\d{5})(?![0-9])")
+
+
+def _commune_named_in_path(path: str) -> list[dict]:
+    """Communes désignées sans ambiguïté par l'URL : code postal/INSEE + nom dans le même segment.
+
+    Ex. « viroflay-78220 », « immobilier-vente-lyon-v69123 », « -44119-treillieres ».
+    Un numéro seul (identifiant d'annonce) ne suffit jamais : il faut aussi le nom.
+    """
+    found: list[dict] = []
+    for seg in path.split("/"):
+        for m in _CODE_IN_SEG.finditer(seg):
+            for row in communes_for_code(m.group(1)):
+                if row.get("slug") and row["slug"] in seg and row not in found:
+                    found.append(row)
+    return found
 
 
 def _slug(city: str) -> str:
@@ -70,6 +87,11 @@ def listing_url_likely_in_city(url: str, city: str) -> bool:
         return True
     if f"locations" in url.lower() and slug in url.lower():
         return True
+
+    # Commune explicitement nommée (nom + code) : autre que la cible → on n'ouvre pas.
+    named = _commune_named_in_path(path)
+    if named:
+        return any(row["slug"] == slug for row in named)
 
     for seg in path.split("/"):
         if not seg or len(seg) < 4:
@@ -270,8 +292,15 @@ def city_search_url_candidates(
         return out
 
     if portal == "etreproprio":
-        # Pas d'URL ville (recherche en JS) → national (filtré ville en aval).
-        # Évite les /achat/appartement/{ville} qui renvoyaient 404.
+        # Schéma vérifié (déc. 2026) : /immobilier-vente-{ville}-v{code INSEE}[/maison|/appartement]
+        # (ex. immobilier-vente-chaville-v92022). Le national n'est qu'un dernier repli :
+        # il ne ramène quasiment que des annonces hors commune.
+        row = resolve_commune(city, postcode)
+        if row and row.get("code") and slug:
+            base = f"https://www.etreproprio.com/immobilier-vente-{slug}-v{row['code']}"
+            _add(base)
+            _add(f"{base}/maison")
+            _add(f"{base}/appartement")
         _add("https://www.etreproprio.com/annonces/vente")
         return out
 
