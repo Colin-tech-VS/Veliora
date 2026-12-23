@@ -432,7 +432,7 @@ Constat dans les journaux Railway (3 h de veille) : après le premier passage Pa
 - Écran réenregistré sur les nouvelles durées : vidéo de 1 min 35 (4,1 Mo). Fichiers servis avec `?v=2`.
 - Limite : je ne peux pas écouter le son ; la fidélité au texte est vérifiée, pas le naturel. À valider à l'oreille.
 
-## Passage 21 — Préparation du lancement (non poussé)
+## Passage 21 — Préparation du lancement (en ligne le 23/12, commit 3e2edca sur main)
 
 **Constat production (journaux du 20 au 21/12)** : la veille n'enregistrait presque rien (1 annonce en 4 jours
 hors ParuVendu). Rejoué en local (navigateur du conteneur : monter une copie MODIFIABLE de `/root/.pki`, sinon
